@@ -228,6 +228,8 @@ const en: Record<string, string> = {
   "curve.supplement": "Supplement",
   "curve.poop": "Poop",
   "curve.now": "Now",
+  "sleepcurve.title": "😴 Sleep over the day",
+  "sleepcurve.sleepStart": "Sleep start",
 
   "cutoff.label": "Day starts",
   "cutoff.override": "This day only",
@@ -469,6 +471,8 @@ const zh: Record<string, string> = {
   "curve.supplement": "补充剂",
   "curve.poop": "大便",
   "curve.now": "现在",
+  "sleepcurve.title": "😴 全天睡眠",
+  "sleepcurve.sleepStart": "入睡",
 
   "cutoff.label": "一天从",
   "cutoff.override": "仅今天",
