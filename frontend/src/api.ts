@@ -14,6 +14,7 @@ import type {
   Shower,
   Sleep,
   SleepInput,
+  SleepTodData,
   StatsData,
   Supplement,
   TimelineData,
@@ -117,6 +118,10 @@ export const logEvents = (req: LogRequest) =>
     method: "POST",
     body: JSON.stringify(req),
   });
+
+// Sleep by time of day (average hours per clock hour over a range)
+export const getSleepTod = (start: string, end: string) =>
+  request<SleepTodData>(`/api/sleep-tod?start=${start}&end=${end}`);
 
 // Timeline
 export const getTimeline = (date: string) => request<TimelineData>(`/api/timeline?date=${date}`);

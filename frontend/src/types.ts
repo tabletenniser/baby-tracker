@@ -247,6 +247,15 @@ export interface GrowthLatest {
   ageDays: number;
   percentile: number;
 }
+export interface SleepTodBin {
+  hour: number; // 0-23 clock hour
+  hours: number; // average hours of sleep in that hour, per day
+}
+export interface SleepTodData {
+  days: number;
+  bins: SleepTodBin[];
+}
+
 export interface GrowthData {
   sex: Sex | null;
   birthday: string | null;
