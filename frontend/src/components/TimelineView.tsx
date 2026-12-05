@@ -30,6 +30,7 @@ import { FeedingTrend } from "./FeedingTrend";
 import { LogForm } from "./LogForm";
 import { NextFeedingBanner } from "./NextFeedingBanner";
 import { MilkCurve } from "./MilkCurve";
+import { SleepCurve } from "./SleepCurve";
 import { Modal } from "./Modal";
 import { NoteForm } from "./NoteForm";
 import { SleepForm } from "./SleepForm";
@@ -477,6 +478,8 @@ export function TimelineView({ date, refreshSignal }: Props) {
       </section>
 
       <MilkCurve date={date} />
+
+      <SleepCurve date={date} />
 
       <FeedingTrend date={date} />
 

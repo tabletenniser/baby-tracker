@@ -13,6 +13,7 @@ import type {
   Note,
   Shower,
   Sleep,
+  SleepCurveData,
   SleepInput,
   StatsData,
   Supplement,
@@ -137,6 +138,8 @@ export const getStats = (start: string, end: string) =>
 // Milk curve (cumulative milk over the day)
 export const getMilkCurve = (date: string, compare: string) =>
   request<MilkCurveData>(`/api/milk-curve?date=${date}&compare=${compare}`);
+export const getSleepCurve = (date: string, compare: string) =>
+  request<SleepCurveData>(`/api/sleep-curve?date=${date}&compare=${compare}`);
 
 // Growth
 export const getGrowth = () => request<GrowthData>("/api/growth");
