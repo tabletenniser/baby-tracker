@@ -19,6 +19,7 @@ from models import (
     DayCutoffSet,
     EliminationCreate,
     FeedingCreate,
+    NextFeedingSet,
     NoteCreate,
     PoopSize,
     ShowerCreate,
@@ -431,6 +432,22 @@ def set_day_cutoff(body: DayCutoffSet):
 
     store.write(mut)
     return get_day_cutoff()
+
+
+# --------------------------------------------------------------------------- #
+# Next feeding time
+# --------------------------------------------------------------------------- #
+@app.get("/api/next-feeding")
+def get_next_feeding():
+    nf = store.read().get("nextFeeding") or {}
+    return {"datetime": nf.get("datetime")}
+
+
+@app.put("/api/next-feeding")
+def set_next_feeding(body: NextFeedingSet):
+    dt = (body.datetime or "").strip() or None
+    store.write(lambda d: d.__setitem__("nextFeeding", {"datetime": dt} if dt else None))
+    return {"datetime": dt}
 
 
 # --------------------------------------------------------------------------- #

@@ -118,6 +118,15 @@ export const logEvents = (req: LogRequest) =>
     body: JSON.stringify(req),
   });
 
+// Next feeding time
+export const getNextFeeding = () =>
+  request<{ datetime: string | null }>("/api/next-feeding");
+export const setNextFeeding = (datetime: string | null) =>
+  request<{ datetime: string | null }>("/api/next-feeding", {
+    method: "PUT",
+    body: JSON.stringify({ datetime }),
+  });
+
 // Timeline
 export const getTimeline = (date: string) => request<TimelineData>(`/api/timeline?date=${date}`);
 

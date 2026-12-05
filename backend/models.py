@@ -28,6 +28,10 @@ class DayCutoffSet(BaseModel):
     cutoff: Optional[str] = None  # HH:MM, the override time (None clears the override)
 
 
+class NextFeedingSet(BaseModel):
+    datetime: Optional[str] = None  # "YYYY-MM-DDTHH:MM" local; None/empty clears
+
+
 class WeightEntry(BaseModel):
     weight: float  # grams
     side: Side = "na"

@@ -24,6 +24,15 @@ const en: Record<string, string> = {
   "summary.supplements": "💊 Supplements",
 
   "timeline.today": "Today",
+
+  "nextfeeding.set": "Set next feeding time",
+  "nextfeeding.time": "Next feeding time",
+  "nextfeeding.label": "Next feeding",
+  "nextfeeding.in": "in {m}",
+  "nextfeeding.overdue": "overdue by {m}",
+  "nextfeeding.edit": "Edit next feeding time",
+  "nextfeeding.clear": "Clear next feeding time",
+
   "add.breast": "Breast",
   "add.bottle": "Bottle",
   "add.sleep": "Sleep",
@@ -265,6 +274,15 @@ const zh: Record<string, string> = {
   "summary.supplements": "💊 补充剂",
 
   "timeline.today": "今天",
+
+  "nextfeeding.set": "设置下次喂奶时间",
+  "nextfeeding.time": "下次喂奶时间",
+  "nextfeeding.label": "下次喂奶",
+  "nextfeeding.in": "{m}后",
+  "nextfeeding.overdue": "已过 {m}",
+  "nextfeeding.edit": "修改下次喂奶时间",
+  "nextfeeding.clear": "清除下次喂奶时间",
+
   "add.breast": "亲喂",
   "add.bottle": "瓶喂",
   "add.sleep": "睡眠",

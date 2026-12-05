@@ -28,6 +28,7 @@ import { EliminationForm } from "./EliminationForm";
 import { FeedingForm } from "./FeedingForm";
 import { FeedingTrend } from "./FeedingTrend";
 import { LogForm } from "./LogForm";
+import { NextFeedingBanner } from "./NextFeedingBanner";
 import { MilkCurve } from "./MilkCurve";
 import { Modal } from "./Modal";
 import { NoteForm } from "./NoteForm";
@@ -368,6 +369,7 @@ export function TimelineView({ date, refreshSignal }: Props) {
 
   return (
     <>
+      <NextFeedingBanner date={date} />
       {data && <DailySummaryCard daily={data.daily} />}
 
       <div className="add-sticky">
