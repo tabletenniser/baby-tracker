@@ -199,6 +199,22 @@ export interface MilkCurveData {
   events: CurveEvent[];
 }
 
+export interface SleepCurvePoint {
+  t: number; // hours since the day's cutoff (0..24)
+  hours: number; // cumulative sleep hours up to that time
+}
+export interface SleepCurveEvent {
+  t: number;
+  hours: number;
+}
+export interface SleepCurveData {
+  cutoff: string;
+  today: SleepCurvePoint[];
+  compare: SleepCurvePoint[] | null;
+  compareDays: number;
+  events: SleepCurveEvent[];
+}
+
 export interface MilkPoint {
   date: string;
   breast: number;

@@ -69,6 +69,9 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
   // so later saves update the same records instead of creating duplicates.
   const [createdBreastId, setCreatedBreastId] = useState<string | null>(null);
   const [createdBottleId, setCreatedBottleId] = useState<string | null>(null);
+  // Edit mode: id of the companion record created for the tab that is not the
+  // edited record's own type, so repeat saves update it instead of duplicating.
+  const [companionId, setCompanionId] = useState<string | null>(null);
 
   // Valid weight rows (non-empty, parseable). First row is the "before" weight.
   const validWeights = useMemo(
@@ -163,24 +166,52 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
         if (exit) onSubmit();
         else onSaved?.();
       } else {
-        // Edit mode: one record, exactly as before.
-        const input: FeedingInput = { datetime, type };
-        if (type === "breast") {
-          if (validWeights.length < 1) {
-            setError(t("feeding.needWeights"));
-            setSaving(false);
-            return;
-          }
-          input.weights = validWeights.map((r, i) => ({
-            weight: r.weight,
-            side: i === 0 ? "na" : r.side,
-            ...(r.time ? { time: r.time } : {}),
-          }));
-        } else {
-          input.bottleFormulaMl = formulaNum ?? 0;
-          input.bottleBreastMl = bottleBreastNum ?? 0;
+        // Edit mode: the edited record keeps its own section, and data entered
+        // in the other tab is saved as a companion record at the same time —
+        // same semantics as add mode, so nothing is silently dropped.
+        if (!hasBreast && !hasBottle) {
+          setError(t("feeding.needSomething"));
+          setSaving(false);
+          return;
         }
-        await updateFeeding(initial!.id, input);
+        const origType = initial!.type;
+        const otherType: FeedingType = origType === "breast" ? "bottle" : "breast";
+        const origHas = origType === "breast" ? hasBreast : hasBottle;
+        const otherHas = origType === "breast" ? hasBottle : hasBreast;
+        const inputFor = (tp: FeedingType): FeedingInput =>
+          tp === "breast"
+            ? {
+                datetime,
+                type: "breast",
+                weights: validWeights.map((r, i) => ({
+                  weight: r.weight,
+                  side: i === 0 ? "na" : r.side,
+                  ...(r.time ? { time: r.time } : {}),
+                })),
+              }
+            : {
+                datetime,
+                type: "bottle",
+                bottleFormulaMl: formulaNum ?? 0,
+                bottleBreastMl: bottleBreastNum ?? 0,
+              };
+        // The edited record keeps its original type while that section has data;
+        // if that section was emptied but the other one has data, the record
+        // converts instead of being deleted and re-created.
+        const editType: FeedingType = origHas || !otherHas ? origType : otherType;
+        await updateFeeding(initial!.id, inputFor(editType));
+        // Companion record for the other section, when both sections have data.
+        if (origHas && otherHas) {
+          if (companionId) {
+            await updateFeeding(companionId, inputFor(otherType));
+          } else {
+            const created = await createFeeding(inputFor(otherType));
+            setCompanionId(created.id);
+          }
+        } else if (companionId) {
+          await deleteFeeding(companionId);
+          setCompanionId(null);
+        }
         if (exit) onSubmit();
         else onSaved?.();
       }
@@ -209,7 +240,9 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
           onClick={() => setType("breast")}
         >
           🤱 {t("feeding.breast")}
-          {isNew && hasBreast && <span className="tab-dot">•</span>}
+          {(isNew ? hasBreast : initial!.type === "bottle" && hasBreast) && (
+            <span className="tab-dot">•</span>
+          )}
         </button>
         <button
           type="button"
@@ -217,7 +250,9 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
           onClick={() => setType("bottle")}
         >
           🍼 {t("feeding.bottle")}
-          {isNew && hasBottle && <span className="tab-dot">•</span>}
+          {(isNew ? hasBottle : initial!.type === "breast" && hasBottle) && (
+            <span className="tab-dot">•</span>
+          )}
         </button>
       </div>
 

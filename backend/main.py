@@ -19,6 +19,7 @@ from models import (
     DayCutoffSet,
     EliminationCreate,
     FeedingCreate,
+    NextFeedingSet,
     NoteCreate,
     PoopSize,
     ShowerCreate,
@@ -431,6 +432,22 @@ def set_day_cutoff(body: DayCutoffSet):
 
     store.write(mut)
     return get_day_cutoff()
+
+
+# --------------------------------------------------------------------------- #
+# Next feeding time
+# --------------------------------------------------------------------------- #
+@app.get("/api/next-feeding")
+def get_next_feeding():
+    nf = store.read().get("nextFeeding") or {}
+    return {"datetime": nf.get("datetime")}
+
+
+@app.put("/api/next-feeding")
+def set_next_feeding(body: NextFeedingSet):
+    dt = (body.datetime or "").strip() or None
+    store.write(lambda d: d.__setitem__("nextFeeding", {"datetime": dt} if dt else None))
+    return {"datetime": dt}
 
 
 # --------------------------------------------------------------------------- #
@@ -1069,6 +1086,98 @@ def milk_curve(date: str, compare: str = "yesterday"):
         off = (dt - st).total_seconds() / 3600.0
         ml = sum(m for o, m in offsets if o <= off)
         events.append({"t": round(off, 3), "ml": round(ml, 1), "type": "poop"})
+
+    return {
+        "cutoff": cutoff,
+        "today": today_curve,
+        "compare": compare_curve,
+        "compareDays": compare_days,
+        "events": events,
+    }
+
+
+def _day_sleep_spans(date: str, data: dict, cutoff: str):
+    """Sorted (start_offset, end_offset) in hours from the day's cutoff for the
+    portions of each sleep that fall inside this day.
+
+    Cutoff-aware like the rest of the app, so an overnight sleep splits across
+    the two days exactly as the daily sleep totals do.
+    """
+    st, en = day_bounds(date, cutoff)
+    out = []
+    for s in data["sleeps"]:
+        v = sleep_view(s)
+        a = max(datetime.fromisoformat(v["start"]), st)
+        b = min(datetime.fromisoformat(v["end"]), en)
+        if b > a:
+            out.append(((a - st).total_seconds() / 3600.0, (b - st).total_seconds() / 3600.0))
+    out.sort()
+    return out
+
+
+def _cumulative_sleep_curve(spans):
+    """Cumulative sleep hours at each grid point for a day's sleep spans."""
+    return [
+        {"t": t, "hours": round(sum(max(0.0, min(t, b) - a) for a, b in spans), 2)}
+        for t in _GRID
+    ]
+
+
+@app.get("/api/sleep-curve")
+def sleep_curve(date: str, compare: str = "yesterday"):
+    """Cumulative sleep hours over the day (cutoff → next cutoff), the sleep
+    counterpart of /api/milk-curve: same x-axis, today vs yesterday or a
+    3/7/14-day average (days without sleep excluded, not counted as zero).
+    """
+    data = store.read()
+    cutoff = cutoff_for(date, data)
+    today_curve = _cumulative_sleep_curve(_day_sleep_spans(date, data, cutoff))
+
+    compare_curve = None
+    compare_days = 0
+    if compare == "yesterday":
+        prev = _add_days(date, -1)
+        compare_curve = _cumulative_sleep_curve(
+            _day_sleep_spans(prev, data, cutoff_for(prev, data))
+        )
+        compare_days = 1
+    else:
+        try:
+            n = int(compare)
+        except (TypeError, ValueError):
+            n = 7
+        curves = []
+        for i in range(1, n + 1):
+            d = _add_days(date, -i)
+            spans = _day_sleep_spans(d, data, cutoff_for(d, data))
+            if not spans:
+                continue  # no sleep that day -> exclude from the average
+            curves.append(_cumulative_sleep_curve(spans))
+        if curves:
+            compare_curve = [
+                {
+                    "t": curves[0][i]["t"],
+                    "hours": round(
+                        sum(c[i]["hours"] for c in curves) / len(curves), 2
+                    ),
+                }
+                for i in range(len(curves[0]))
+            ]
+            compare_days = len(curves)
+
+    # 😴 markers at the start of each sleep that begins inside the selected day
+    st, _ = day_bounds(date, cutoff)
+    spans = _day_sleep_spans(date, data, cutoff)
+    events = []
+    for s in data["sleeps"]:
+        v = sleep_view(s)
+        if day_for(v["start"], data) != date:
+            continue
+        off = (datetime.fromisoformat(v["start"]) - st).total_seconds() / 3600.0
+        if off < 0 or off > 24:
+            continue
+        hours = sum(max(0.0, min(off, b) - a) for a, b in spans)
+        events.append({"t": round(off, 3), "hours": round(hours, 2)})
 
     return {
         "cutoff": cutoff,
