@@ -14,10 +14,17 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { getGrowth, getStats } from "../api";
+import { getGrowth, getSleepTod, getStats } from "../api";
 import { addDays, formatHours, hourToTime, prettyDate, todayStr } from "../dates";
 import { useLang } from "../i18n";
-import type { CountPoint, GrowthData, HourPoint, MilkPoint, StatsData } from "../types";
+import type {
+  CountPoint,
+  GrowthData,
+  HourPoint,
+  MilkPoint,
+  SleepTodData,
+  StatsData,
+} from "../types";
 import { GrowthChart } from "./GrowthChart";
 
 type Range = "7" | "14" | "31" | "all" | "custom";
@@ -153,6 +160,50 @@ function SleepChart({ data }: { data: HourPoint[] }) {
   );
 }
 
+/** 24-bar chart of the average sleep in each clock hour over the range. */
+function SleepTimeOfDayChart({ data }: { data: SleepTodData | null }) {
+  const { lang, t } = useLang();
+  const rows = (data?.bins ?? []).map((b) => ({
+    ...b,
+    label: `${b.hour % 12 || 12}${b.hour < 12 ? "a" : "p"}`,
+  }));
+  const hasData = rows.some((r) => r.hours > 0);
+  return (
+    <section className="card">
+      <h2 className="card-title">{t("insights.sleepTod")}</h2>
+      {!hasData ? (
+        <div className="empty">{t("insights.sleepTodEmpty")}</div>
+      ) : (
+        <>
+          <p className="muted small">{t("insights.sleepTodHint", { n: data!.days })}</p>
+          <div className="chart">
+            <ResponsiveContainer width="100%" height={180}>
+              <BarChart data={rows} margin={{ top: 5, right: 5, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#c9dca8" />
+                <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={1} />
+                <YAxis tick={{ fontSize: 13 }} />
+                <Tooltip
+                  formatter={(v: any) => formatHours(Number(v), lang)}
+                  labelFormatter={(_l, payload: any) => {
+                    const h = payload?.[0]?.payload?.hour ?? 0;
+                    return `${hourToTime(h)}–${hourToTime((h + 1) % 24)}`;
+                  }}
+                />
+                <Bar
+                  dataKey="hours"
+                  fill="#8b5cf6"
+                  name={t("insights.sleepTodAvg")}
+                  radius={[3, 3, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 function EliminationChart({ pee, poop }: { pee: CountPoint[]; poop: CountPoint[] }) {
   const { lang, t } = useLang();
   const { hidden, onLegendClick, formatter } = useToggleSeries();
@@ -197,6 +248,7 @@ export function InsightsView({ refreshSignal, birthday }: { refreshSignal?: numb
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : today;
   });
   const [stats, setStats] = useState<StatsData | null>(null);
+  const [sleepTod, setSleepTod] = useState<SleepTodData | null>(null);
   const [growth, setGrowth] = useState<GrowthData | null>(null);
 
   useEffect(() => {
@@ -227,8 +279,11 @@ export function InsightsView({ refreshSignal, birthday }: { refreshSignal?: numb
     let cancelled = false;
     (async () => {
       try {
-        const s = await getStats(start, end);
-        if (!cancelled) setStats(s);
+        const [s, tod] = await Promise.all([getStats(start, end), getSleepTod(start, end)]);
+        if (!cancelled) {
+          setStats(s);
+          setSleepTod(tod);
+        }
       } catch (e) {
         console.error(e);
       }
@@ -291,6 +346,7 @@ export function InsightsView({ refreshSignal, birthday }: { refreshSignal?: numb
           <MilkChart data={stats.milk} />
           <BreastBalanceChart data={stats.milk} />
           <SleepChart data={stats.sleep} />
+          <SleepTimeOfDayChart data={sleepTod} />
           <EliminationChart pee={stats.pee} poop={stats.poop} />
           <section className="card">
             <h2 className="card-title">{t("insights.bedtime")}</h2>

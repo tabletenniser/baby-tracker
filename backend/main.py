@@ -564,6 +564,41 @@ def delete_sleep(sid: str):
 
 
 # --------------------------------------------------------------------------- #
+# Sleep by time of day
+# --------------------------------------------------------------------------- #
+@app.get("/api/sleep-tod")
+def sleep_time_of_day(start: str, end: str):
+    """Average sleep per clock hour (0-23) over [start, end], in hours.
+
+    Each sleep is clipped to the range and its minutes are attributed to the
+    clock-hour bin they fall in (a 14:20→15:40 sleep adds 40 min to hour 14
+    and 40 min to hour 15), divided by the number of days in the range — so
+    the chart shows *when* of the day the baby usually sleeps.
+    """
+    if start > end:
+        start, end = end, start
+    data = store.read()
+    range_start = datetime.fromisoformat(start + "T00:00:00")
+    range_end = datetime.fromisoformat(end + "T00:00:00") + timedelta(days=1)
+    days = max(len(date_range(start, end)), 1)
+    mins = [0.0] * 24
+    for s in data["sleeps"]:
+        v = sleep_view(s)
+        st = max(datetime.fromisoformat(v["start"]), range_start)
+        en = min(datetime.fromisoformat(v["end"]), range_end)
+        cur = st
+        while cur < en:
+            nxt = cur.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+            seg_end = min(nxt, en)
+            mins[cur.hour] += (seg_end - cur).total_seconds() / 60
+            cur = seg_end
+    return {
+        "days": days,
+        "bins": [{"hour": h, "hours": round(mins[h] / 60 / days, 2)} for h in range(24)],
+    }
+
+
+# --------------------------------------------------------------------------- #
 # Eliminations (pee / poop)
 # --------------------------------------------------------------------------- #
 @app.get("/api/eliminations")

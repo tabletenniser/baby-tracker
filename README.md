@@ -26,6 +26,7 @@ Two tabs:
 ### 📊 Insights (visualization)
 - **Milk per day** — stacked bars separating breast and formula.
 - **Sleep per day** and **Poop per day** trends.
+- **Sleep by time of day** — a 24-hour bar chart of the **average sleep in each clock hour** over the selected range (e.g. “the baby usually naps 1–4 pm”), so you can see *when* of the day the baby sleeps, not just how much.
 - **Nighttime sleep** — the average time the baby usually falls asleep.
 - **Growth chart** — the baby's weight (from the "before" weight of each breast feeding) plotted against the **WHO weight-for-age percentile curves** (3rd/15th/50th/85th/97th) for the baby's sex, with the latest weight's approximate percentile.
 - **Range selector** — 7 / 14 / 31 days, or a custom date range.
