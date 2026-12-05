@@ -1176,3 +1176,61 @@ input[type="number"] {
     border-radius: 20px;
   }
 }
+
+/* ------------------------------------------------- Next feeding banner 🐄 */
+.next-feeding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #fff9e8, #fdeebc);
+  border: 1px solid #ecd9a0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.next-feeding input[type="datetime-local"] {
+  flex: 1;
+  min-width: 210px;
+}
+.next-feeding.nf-set {
+  width: 100%;
+  justify-content: center;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+.next-feeding.nf-set:hover {
+  border-color: var(--primary);
+}
+.nf-emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.nf-label {
+  color: var(--muted);
+  font-weight: 600;
+}
+.nf-time {
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.nf-count {
+  color: var(--muted);
+}
+.nf-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.next-feeding.overdue {
+  background: linear-gradient(135deg, #fdecea, #f9d7d0);
+  border-color: #eabdb2;
+}
+.next-feeding.overdue .nf-count {
+  color: var(--danger);
+  font-weight: 700;
+}

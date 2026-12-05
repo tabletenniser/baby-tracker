@@ -15,6 +15,7 @@ Two tabs:
 - **Baby's name** in the top-left (set it in the profile); falls back to "Baby Tracker" if unset.
 - **Exact age** in the header (e.g. "2 months 17 days old"), tap it to edit the profile (name, birthday, sex, day-cutoff).
 - **Daily totals** — **total milk** (breast + formula), breast milk, formula, sleep hours, pee, poop, and supplements.
+- **🐄 Next feeding time** — a banner at the top of today's timeline. Tap **Set next feeding time** (下次喂奶时间) and pick when the next feed is expected; it then shows a live countdown ("in 45m" / "45 分钟后") that turns red when the time passes ("overdue by 10m"). Edit ✏️ or clear ✕ with one tap.
 - A **chronological list** of the day's activities (ascending time), with one-tap **add** buttons for **Feeding / Sleep / Pee-Poop / Supplement** (each opens a modal), plus edit/delete on every entry.
 - **Overnight sleep handled correctly** — a sleep that runs past midnight is split across the two days: it shows at its start time on the first day and as "Slept until HH:MM (from HH:MM prev night)" on the next day, and each day's sleep total only counts its own portion.
 - **Day-cutoff** — controls where one day ends and the next begins for sleep attribution. Set a **global** default in the profile (default 12:00 AM) and an **optional per-day override** right in the timeline header (e.g. set it to 3:00 AM for a night the baby sleeps past 3). A "Reset" button clears a day's override.

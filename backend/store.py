@@ -27,6 +27,7 @@ DEFAULT: Dict[str, Any] = {
     "notes": [],
     "vitaminD": {},  # kept for back-compat
     "dayCutoffOverrides": {},  # {"YYYY-MM-DD": "HH:MM"}
+    "nextFeeding": None,  # {"datetime": "YYYY-MM-DDTHH:MM"} or None
 }
 
 
