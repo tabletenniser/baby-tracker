@@ -3,9 +3,9 @@ import { getNextFeeding, setNextFeeding } from "../api";
 import { formatMins, shortDate, timeOf, toLocalDateTime, todayStr } from "../dates";
 import { useLang } from "../i18n";
 
-/** Suggested time for a new next-feeding entry: 2 hours from now. */
+/** Suggested time for a new next-feeding entry: 2.75 hours from now. */
 function defaultNext(): string {
-  return toLocalDateTime(new Date(Date.now() + 2 * 60 * 60 * 1000));
+  return toLocalDateTime(new Date(Date.now() + 2.75 * 60 * 60 * 1000));
 }
 
 /**
@@ -126,7 +126,10 @@ export function NextFeedingBanner({ date }: { date: string }) {
           aria-label={t("nextfeeding.edit")}
           title={t("nextfeeding.edit")}
           onClick={() => {
-            setDraft(value);
+            // Edit also starts from the suggested time (now + 2.75h), same as
+            // the initial set — the stored value is only a reference, not the
+            // pre-fill.
+            setDraft(defaultNext());
             setEditing(true);
           }}
         >
