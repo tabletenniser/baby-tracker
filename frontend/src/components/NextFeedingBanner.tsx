@@ -3,9 +3,9 @@ import { getNextFeeding, setNextFeeding } from "../api";
 import { formatMins, shortDate, timeOf, toLocalDateTime, todayStr } from "../dates";
 import { useLang } from "../i18n";
 
-/** Suggested time for a new next-feeding entry: 2 hours from now. */
+/** Suggested time for a new next-feeding entry: 2.75 hours from now. */
 function defaultNext(): string {
-  return toLocalDateTime(new Date(Date.now() + 2 * 60 * 60 * 1000));
+  return toLocalDateTime(new Date(Date.now() + 2.75 * 60 * 60 * 1000));
 }
 
 /**
