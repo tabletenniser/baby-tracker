@@ -5,7 +5,8 @@ import { useLang } from "../i18n";
 import type { LastActivity } from "../types";
 
 const ITEMS: { key: keyof LastActivity; emoji: string; labelKey: string }[] = [
-  { key: "feeding", emoji: "🍼", labelKey: "last.feeding" },
+  { key: "breast", emoji: "🤱", labelKey: "last.breast" },
+  { key: "bottle", emoji: "🍼", labelKey: "last.bottle" },
   { key: "poop", emoji: "💩", labelKey: "last.poop" },
   { key: "shower", emoji: "🚿", labelKey: "last.shower" },
   { key: "waking", emoji: "😴", labelKey: "last.waking" },
@@ -13,7 +14,8 @@ const ITEMS: { key: keyof LastActivity; emoji: string; labelKey: string }[] = [
 
 /**
  * 🕐 "Last activity" strip at the top of the timeline: when the baby last
- * fed, pooped, had a shower, and woke up — as live "... ago" labels.
+ * breast-fed, bottle-fed, pooped, had a shower, and woke up — as live
+ * "... ago" labels.
  * Refetches when `refreshKey` changes (after logs change) and re-renders
  * every minute so the labels stay fresh.
  */

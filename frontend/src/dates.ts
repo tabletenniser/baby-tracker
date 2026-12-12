@@ -136,18 +136,13 @@ export function formatMins(mins: number, lang: Lang = "en"): string {
  */
 export function formatAgo(iso: string, lang: Lang, nowMs: number = Date.now()): string {
   const mins = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 60_000));
-  if (mins < 1) return lang === "zh" ? "刚刚" : "just now";
-  if (mins < 60) return lang === "zh" ? `${mins}分钟前` : `${mins}m ago`;
-  if (mins < 1440) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    if (lang === "zh") return m ? `${h}小时${m}分前` : `${h}小时前`;
-    return m ? `${h}h ${m}m ago` : `${h}h ago`;
-  }
-  const d = Math.floor(mins / 1440);
-  const h = Math.floor((mins % 1440) / 60);
-  if (lang === "zh") return h ? `${d}天${h}小时前` : `${d}天前`;
-  return h ? `${d}d ${h}h ago` : `${d}d ago`;
+  const zh = lang === "zh";
+  if (mins < 1) return zh ? "刚刚" : "just now";
+  if (mins < 60) return zh ? `${mins}分钟前` : `${mins}m ago`;
+  const h = Math.floor(mins / 60);
+  if (h < 24) return zh ? `${h}小时前` : `${h}h ago`;
+  const d = Math.floor(h / 24);
+  return zh ? `${d}天前` : `${d}d ago`;
 }
 
 /** Convert an hour-of-day (0-24 float) to "HH:MM". */

@@ -461,7 +461,8 @@ def last_activity():
         return max(values) if values else None
 
     return {
-        "feeding": latest([f["datetime"] for f in data["feedings"]]),
+        "breast": latest([f["datetime"] for f in data["feedings"] if f["type"] == "breast"]),
+        "bottle": latest([f["datetime"] for f in data["feedings"] if f["type"] == "bottle"]),
         "poop": latest(
             [e["datetime"] for e in data["eliminations"] if e["type"] == "poop"]
         ),

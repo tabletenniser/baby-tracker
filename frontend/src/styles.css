@@ -1215,9 +1215,26 @@ input[type="number"] {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* 5 chips on phones → 2+2+1; let the last one span the full row. */
+.la-chip:last-child {
+  grid-column: span 2;
+}
 @media (min-width: 600px) {
   .last-activity {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .la-chip:last-child {
+    grid-column: auto;
+  }
+  .la-chip {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .la-emoji {
+    font-size: 1.25rem;
+  }
+  .la-ago {
+    font-size: 0.9rem;
   }
 }
 

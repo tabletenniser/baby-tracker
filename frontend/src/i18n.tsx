@@ -32,7 +32,8 @@ const en: Record<string, string> = {
   "nextfeeding.edit": "Edit next feeding time",
   "nextfeeding.clear": "Clear next feeding time",
 
-  "last.feeding": "Last fed",
+  "last.breast": "Last breast",
+  "last.bottle": "Last bottle",
   "last.poop": "Last pooped",
   "last.shower": "Last shower",
   "last.waking": "Woke up",
@@ -292,7 +293,8 @@ const zh: Record<string, string> = {
   "nextfeeding.edit": "修改下次喂奶时间",
   "nextfeeding.clear": "清除下次喂奶时间",
 
-  "last.feeding": "上次喂奶",
+  "last.breast": "上次亲喂",
+  "last.bottle": "上次瓶喂",
   "last.poop": "上次大便",
   "last.shower": "上次洗澡",
   "last.waking": "上次醒来",
