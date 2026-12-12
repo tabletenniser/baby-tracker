@@ -263,8 +263,7 @@ h2 {
   gap: 8px;
 }
 .band-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: 8px;
 }
 .sum-card {
@@ -272,6 +271,10 @@ h2 {
   border-radius: 12px;
   padding: 6px 10px;
   text-align: center;
+  /* Content-sized: a tile with more text (e.g. a huge milk total) widens
+     itself and shares the row instead of clipping; surplus space is
+     distributed equally. */
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -281,6 +284,12 @@ h2 {
   font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.3;
+}
+.sum-sleep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
 }
 .sum-counts {
   display: grid;
@@ -304,11 +313,14 @@ h2 {
   justify-content: center;
   gap: 4px 8px;
 }
-.la-mini {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  .la-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    /* Chips keep their natural width — they never get clipped; the summary
+       tiles give up space instead. */
+    flex: 0 0 auto;
   /* Same tile chrome as .sum-card; only the background color differs. */
   background: #fff;
   border: none;
@@ -330,10 +342,10 @@ h2 {
    5 last-activity chips, no dead space. `display: contents` on the wrappers
    lets their children become the grid items. */
 @media (min-width: 900px) {
+  /* One full-width row: the three summary cards and the activity chips sit
+     side by side, each tile sized by its content. */
   .top-band {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 8px;
+    flex-direction: row;
     align-items: stretch;
   }
   .band-summary,
