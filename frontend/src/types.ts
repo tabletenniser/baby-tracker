@@ -170,6 +170,14 @@ export interface DailySummary {
   vitaminD: boolean;
 }
 
+/** Most recent timestamp per activity kind (any day), for the last-activity strip. */
+export interface LastActivity {
+  feeding: string | null;
+  poop: string | null;
+  shower: string | null;
+  waking: string | null;
+}
+
 export interface TimelineData {
   date: string;
   feedings: Feeding[];

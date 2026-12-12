@@ -451,6 +451,27 @@ def set_next_feeding(body: NextFeedingSet):
 
 
 # --------------------------------------------------------------------------- #
+# Last activity (most recent feeding / poop / shower / wake-up, any day)
+# --------------------------------------------------------------------------- #
+@app.get("/api/last-activity")
+def last_activity():
+    data = store.read()
+
+    def latest(values):
+        return max(values) if values else None
+
+    return {
+        "feeding": latest([f["datetime"] for f in data["feedings"]]),
+        "poop": latest(
+            [e["datetime"] for e in data["eliminations"] if e["type"] == "poop"]
+        ),
+        "shower": latest([s["datetime"] for s in data.get("showers", [])]),
+        # "Waking" = the end of the most recent sleep.
+        "waking": latest([sleep_view(s)["end"] for s in data["sleeps"]]),
+    }
+
+
+# --------------------------------------------------------------------------- #
 # Feedings
 # --------------------------------------------------------------------------- #
 @app.get("/api/feedings")

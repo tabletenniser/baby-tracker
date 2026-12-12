@@ -129,6 +129,27 @@ export function formatMins(mins: number, lang: Lang = "en"): string {
   return r === 0 ? `${h}h` : `${h}h ${r}m`;
 }
 
+/**
+ * Relative "ago" label from an ISO datetime: "45m ago", "2h 15m ago",
+ * "1d ago" (EN) or "45分钟前", "2小时15分前", "1天前" (中文).
+ * Pass a ticking `nowMs` to keep labels fresh as time passes.
+ */
+export function formatAgo(iso: string, lang: Lang, nowMs: number = Date.now()): string {
+  const mins = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 60_000));
+  if (mins < 1) return lang === "zh" ? "刚刚" : "just now";
+  if (mins < 60) return lang === "zh" ? `${mins}分钟前` : `${mins}m ago`;
+  if (mins < 1440) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (lang === "zh") return m ? `${h}小时${m}分前` : `${h}小时前`;
+    return m ? `${h}h ${m}m ago` : `${h}h ago`;
+  }
+  const d = Math.floor(mins / 1440);
+  const h = Math.floor((mins % 1440) / 60);
+  if (lang === "zh") return h ? `${d}天${h}小时前` : `${d}天前`;
+  return h ? `${d}d ${h}h ago` : `${d}d ago`;
+}
+
 /** Convert an hour-of-day (0-24 float) to "HH:MM". */
 export function hourToTime(hour: number): string {
   const h = Math.floor(hour);

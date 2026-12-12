@@ -27,6 +27,7 @@ import { DayCutoffControl } from "./DayCutoffControl";
 import { EliminationForm } from "./EliminationForm";
 import { FeedingForm } from "./FeedingForm";
 import { FeedingTrend } from "./FeedingTrend";
+import { LastActivityBar } from "./LastActivityBar";
 import { LogForm } from "./LogForm";
 import { NextFeedingBanner } from "./NextFeedingBanner";
 import { MilkCurve } from "./MilkCurve";
@@ -252,6 +253,8 @@ export function TimelineView({ date, refreshSignal }: Props) {
   const [logFormKey, setLogFormKey] = useState(0);
   const [addType, setAddType] = useState<FeedingType | ElimType | null>(null);
   const [hiddenCats, setHiddenCats] = useState<Set<Cat>>(new Set());
+  // Bumped after every log change so the last-activity strip refetches.
+  const [activityKey, setActivityKey] = useState(0);
 
   function toggleCat(cat: Cat) {
     setHiddenCats((prev) => {
@@ -265,6 +268,7 @@ export function TimelineView({ date, refreshSignal }: Props) {
   const refresh = useCallback(async () => {
     try {
       setData(await getTimeline(date));
+      setActivityKey((k) => k + 1);
     } catch (e) {
       console.error(e);
     }
@@ -370,6 +374,7 @@ export function TimelineView({ date, refreshSignal }: Props) {
 
   return (
     <>
+      <LastActivityBar refreshKey={`${refreshSignal ?? 0}-${activityKey}`} />
       <NextFeedingBanner date={date} />
       {data && <DailySummaryCard daily={data.daily} />}
 

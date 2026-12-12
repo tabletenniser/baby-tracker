@@ -13,7 +13,6 @@ const en: Record<string, string> = {
   "nav.today": "Today",
   "lang.toggle": "EN",
 
-  "summary.title": "Totals",
   "summary.totalMilk": "🥛 Total milk",
   "summary.breast": "🤱 Breast",
   "summary.formula": "🍼 Formula",
@@ -32,6 +31,11 @@ const en: Record<string, string> = {
   "nextfeeding.overdue": "overdue by {m}",
   "nextfeeding.edit": "Edit next feeding time",
   "nextfeeding.clear": "Clear next feeding time",
+
+  "last.feeding": "Last fed",
+  "last.poop": "Last pooped",
+  "last.shower": "Last shower",
+  "last.waking": "Woke up",
 
   "add.breast": "Breast",
   "add.bottle": "Bottle",
@@ -269,7 +273,6 @@ const zh: Record<string, string> = {
   "nav.today": "今天",
   "lang.toggle": "中文",
 
-  "summary.title": "今日汇总",
   "summary.totalMilk": "🥛 总奶量",
   "summary.breast": "🤱 母乳",
   "summary.formula": "🍼 配方奶",
@@ -288,6 +291,11 @@ const zh: Record<string, string> = {
   "nextfeeding.overdue": "已过 {m}",
   "nextfeeding.edit": "修改下次喂奶时间",
   "nextfeeding.clear": "清除下次喂奶时间",
+
+  "last.feeding": "上次喂奶",
+  "last.poop": "上次大便",
+  "last.shower": "上次洗澡",
+  "last.waking": "上次醒来",
 
   "add.breast": "亲喂",
   "add.bottle": "瓶喂",

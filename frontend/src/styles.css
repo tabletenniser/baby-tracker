@@ -1177,6 +1177,50 @@ input[type="number"] {
   }
 }
 
+/* ------------------------------------------------- Last activity strip 🕐 */
+.last-activity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.la-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 8px 12px;
+  min-width: 0;
+}
+.la-emoji {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.la-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.la-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+.la-ago {
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 600px) {
+  .last-activity {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ------------------------------------------------- Next feeding banner 🐄 */
 .next-feeding {
   display: flex;

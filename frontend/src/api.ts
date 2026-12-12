@@ -7,6 +7,7 @@ import type {
   Feeding,
   FeedingInput,
   GrowthData,
+  LastActivity,
   LogCreatedIds,
   LogRequest,
   MilkCurveData,
@@ -112,6 +113,9 @@ export const deleteNote = (id: string) =>
 
 // Daily summary
 export const getDaily = (date: string) => request<DailySummary>(`/api/daily?date=${date}`);
+
+// Last activity (most recent feeding / poop / shower / wake-up, any day)
+export const getLastActivity = () => request<LastActivity>("/api/last-activity");
 
 // Log several events at one timestamp
 export const logEvents = (req: LogRequest) =>

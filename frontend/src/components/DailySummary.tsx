@@ -7,7 +7,6 @@ export function DailySummaryCard({ daily }: { daily: DailySummary }) {
   const supps = daily.supplements.length ? daily.supplements.join(", ") : "—";
   return (
     <section className="card summary">
-      <h2 className="card-title">{t("summary.title")}</h2>
       <div className="summary-grid">
         <div className="stat stat-total">
           <div className="stat-value">{formatMl(daily.totalMl, lang)}</div>
