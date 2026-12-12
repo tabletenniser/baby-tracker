@@ -139,10 +139,10 @@ export function formatAgo(iso: string, lang: Lang, nowMs: number = Date.now()): 
   const zh = lang === "zh";
   if (mins < 1) return zh ? "刚刚" : "just now";
   if (mins < 60) return zh ? `${mins}分钟前` : `${mins}m ago`;
-  const h = Math.floor(mins / 60);
-  if (h < 24) return zh ? `${h}小时前` : `${h}h ago`;
-  const d = Math.floor(h / 24);
-  return zh ? `${d}天前` : `${d}d ago`;
+  const hours = mins / 60;
+  if (hours < 24) return zh ? `${hours.toFixed(1)}小时前` : `${hours.toFixed(1)}h ago`;
+  const days = hours / 24;
+  return zh ? `${days.toFixed(1)}天前` : `${days.toFixed(1)}d ago`;
 }
 
 /** Convert an hour-of-day (0-24 float) to "HH:MM". */
