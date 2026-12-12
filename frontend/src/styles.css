@@ -307,13 +307,15 @@ h2 {
 .la-mini {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  /* Same tile chrome as .sum-card; only the background color differs. */
   background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow: var(--shadow);
-  padding: 3px 9px;
-  font-size: 0.78rem;
+  border: none;
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 6px 10px;
+  font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -324,21 +326,19 @@ h2 {
   font-size: 1rem;
   line-height: 1;
 }
-/* Cards | chips side by side only when there is real room for it. */
+/* Wide screens: one full-width row of equal tiles — 3 summary cards +
+   5 last-activity chips, no dead space. `display: contents` on the wrappers
+   lets their children become the grid items. */
 @media (min-width: 900px) {
   .top-band {
-    flex-direction: row;
-    align-items: center;
-  }
-  .band-summary {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 8px;
+    align-items: stretch;
   }
-  .band-summary .sum-card {
-    min-width: 92px;
-  }
+  .band-summary,
   .band-last {
-    flex: 1;
+    display: contents;
   }
 }
 
@@ -761,6 +761,8 @@ input[type="number"] {
   flex: 1 1 auto;
   min-width: 0;
   margin-bottom: 0;
+  gap: 6px;
+  padding: 10px 12px;
 }
 
 /* Combined "log at a time" button — the primary action, filled green */
@@ -792,10 +794,6 @@ input[type="number"] {
   /* Keep the banner on one line while stuck on phones. */
   .log-row .nf-count {
     display: none;
-  }
-  .log-row .next-feeding {
-    gap: 6px;
-    padding: 8px 10px;
   }
   .log-row .nf-actions .btn {
     padding: 4px 8px;
