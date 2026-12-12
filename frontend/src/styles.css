@@ -235,17 +235,29 @@ h2 {
   gap: 8px;
 }
 
-/* ------------------------------------------------- Sticky top band */
-/* "Today at a glance": compact summary cards + last-activity minis, locked
-   below the topbar while scrolling the timeline. Background matches the page
-   gradient (fixed attachment) so it blends in when stuck. */
-.top-band {
+/* ------------------------------------------------- Sticky top block */
+/* At-a-glance band + action row, locked below the topbar while scrolling.
+   Background matches the page gradient (fixed attachment) so it blends in
+   when stuck. */
+.top-sticky {
   position: sticky;
   top: var(--topbar-h, 64px);
   z-index: 9;
   margin: 0 -12px;
   padding: 8px 12px 10px;
   background: linear-gradient(160deg, var(--bg-1), var(--bg-2)) fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (min-width: 600px) {
+  .top-sticky {
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+.top-band {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -258,7 +270,7 @@ h2 {
 .sum-card {
   background: var(--primary-soft);
   border-radius: 12px;
-  padding: 6px 8px;
+  padding: 6px 10px;
   text-align: center;
   min-width: 0;
   display: flex;
@@ -266,37 +278,31 @@ h2 {
   justify-content: center;
 }
 .sum-value {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 .sum-counts {
   display: grid;
   grid-template-columns: repeat(2, auto);
   justify-content: center;
   column-gap: 10px;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.3;
 }
 .sum-sub {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.sum-label {
-  font-size: 0.68rem;
-  color: var(--muted);
-  margin-top: 1px;
-  line-height: 1.2;
 }
 .band-last {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 10px;
+  gap: 4px 8px;
 }
 .la-mini {
   display: inline-flex;
@@ -306,8 +312,8 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 999px;
   box-shadow: var(--shadow);
-  padding: 4px 10px;
-  font-size: 0.8rem;
+  padding: 3px 9px;
+  font-size: 0.78rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -315,14 +321,12 @@ h2 {
   color: var(--ink);
 }
 .la-mini-emoji {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1;
 }
-@media (min-width: 600px) {
+/* Cards | chips side by side only when there is real room for it. */
+@media (min-width: 900px) {
   .top-band {
-    margin: 0 -20px;
-    padding-left: 20px;
-    padding-right: 20px;
     flex-direction: row;
     align-items: center;
   }
@@ -331,7 +335,7 @@ h2 {
     gap: 8px;
   }
   .band-summary .sum-card {
-    min-width: 128px;
+    min-width: 92px;
   }
   .band-last {
     flex: 1;
@@ -744,18 +748,17 @@ input[type="number"] {
   color: var(--primary-dark);
 }
 
-/* "Log at a time" (left, at least half the row) + next-feeding banner
-   (right). Stacked on phones. */
+/* "+ Add new entry" (left half) + next-feeding banner (right), one line. */
 .log-row {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 8px;
 }
 .log-row .log-btn {
-  flex: 1 1 50%;
+  flex: 0 0 50%;
 }
 .log-row .next-feeding {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
   margin-bottom: 0;
 }
@@ -773,9 +776,29 @@ input[type="number"] {
   background: var(--primary-dark);
 }
 
+@media (max-width: 899px) {
+  /* The 🐄 emoji already says "next feeding"; the label eats the width
+     the countdown/actions need on narrower rows. */
+  .log-row .nf-label {
+    display: none;
+  }
+}
 @media (max-width: 599px) {
-  .log-row {
-    flex-direction: column;
+  .log-row .log-btn {
+    flex: 0 0 42%;
+    font-size: 0.95rem;
+    padding: 10px 8px;
+  }
+  /* Keep the banner on one line while stuck on phones. */
+  .log-row .nf-count {
+    display: none;
+  }
+  .log-row .next-feeding {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .log-row .nf-actions .btn {
+    padding: 4px 8px;
   }
 }
 

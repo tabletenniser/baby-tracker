@@ -15,7 +15,6 @@ const en: Record<string, string> = {
 
   "summary.milk": "Milk",
   "summary.sleep": "Sleep",
-  "summary.care": "Diaper & care",
 
   "timeline.today": "Today",
 
@@ -271,7 +270,6 @@ const zh: Record<string, string> = {
 
   "summary.milk": "奶量",
   "summary.sleep": "睡眠",
-  "summary.care": "护理",
 
   "timeline.today": "今天",
 

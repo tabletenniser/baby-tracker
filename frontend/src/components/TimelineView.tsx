@@ -368,16 +368,18 @@ export function TimelineView({ date, refreshSignal }: Props) {
 
   return (
     <>
-      <div className="top-band">
-        {data && <DailySummaryCard daily={data.daily} />}
-        <LastActivityBar refreshKey={`${refreshSignal ?? 0}-${activityKey}`} />
-      </div>
+      <div className="top-sticky">
+        <div className="top-band">
+          {data && <DailySummaryCard daily={data.daily} />}
+          <LastActivityBar refreshKey={`${refreshSignal ?? 0}-${activityKey}`} />
+        </div>
 
-      <div className="log-row">
-        <button className="btn log-btn" onClick={openLog}>
-          + {t("add.log")}
-        </button>
-        <NextFeedingBanner date={date} />
+        <div className="log-row">
+          <button className="btn log-btn" onClick={openLog}>
+            + {t("add.log")}
+          </button>
+          <NextFeedingBanner date={date} />
+        </div>
       </div>
 
       <div className="filter-bar">
