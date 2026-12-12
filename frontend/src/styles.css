@@ -235,27 +235,102 @@ h2 {
   gap: 8px;
 }
 
-/* Summary — 2 rows of 4 on phones, single row on wider screens */
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* ------------------------------------------------- Sticky top band */
+/* "Today at a glance": compact summary cards + last-activity minis, locked
+   below the topbar while scrolling the timeline. Background matches the page
+   gradient (fixed attachment) so it blends in when stuck. */
+.top-band {
+  position: sticky;
+  top: var(--topbar-h, 64px);
+  z-index: 9;
+  margin: 0 -12px;
+  padding: 8px 12px 10px;
+  background: linear-gradient(160deg, var(--bg-1), var(--bg-2)) fixed;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
-.stat {
+.band-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sum-card {
   background: var(--primary-soft);
   border-radius: 12px;
-  padding: 8px 5px;
+  padding: 6px 8px;
   text-align: center;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.stat-value {
+.sum-value {
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.2;
 }
-.stat-label {
-  font-size: 0.72rem;
+.sum-counts {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  column-gap: 10px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+.sum-sub {
+  font-size: 0.68rem;
   color: var(--muted);
-  margin-top: 2px;
-  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sum-label {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 1px;
+  line-height: 1.2;
+}
+.band-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.la-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.la-mini b {
+  color: var(--ink);
+}
+.la-mini-emoji {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+@media (min-width: 600px) {
+  .top-band {
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .band-summary {
+    display: flex;
+    gap: 8px;
+  }
+  .band-summary .sum-card {
+    min-width: 128px;
+  }
+  .band-last {
+    flex: 1;
+    justify-content: flex-end;
+  }
 }
 
 /* ------------------------------------------------------------------ Fields */
@@ -613,9 +688,6 @@ input[type="number"] {
   .app {
     padding: 0 20px 40px;
   }
-  .summary-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
   .card {
     padding: 20px;
   }
@@ -667,77 +739,57 @@ input[type="number"] {
   color: var(--primary-dark);
 }
 
-/* ------------------------------------------------------------- Add bar */
-/* Sticky wrapper: keeps the add buttons + log button visible below the
-   topbar while scrolling the timeline. Background matches the page
-   gradient (fixed attachment) so it blends in when stuck. */
-.add-sticky {
-  position: sticky;
-  top: var(--topbar-h, 64px);
-  z-index: 9;
-  margin: 0 -12px;
-  padding: 10px 12px 12px;
-  background: linear-gradient(160deg, var(--bg-1), var(--bg-2)) fixed;
-}
-.add-bar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
-  gap: 6px;
-}
-.add-btn {
-  background: #fff;
-  border: 1px solid var(--line);
-  color: var(--ink);
+/* ------------------------------------------ Next feeding + log row */
+/* The "log at a time" button shares a row with the next-feeding banner. */
+.log-row {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 8px 4px;
-  min-height: 56px;
-  text-align: center;
+  align-items: stretch;
+  gap: 8px;
 }
-.add-emoji {
-  font-size: 1.25rem;
-  line-height: 1;
+.log-row .next-feeding {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
 }
-.add-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.1;
-  max-width: 100%;
-  overflow-wrap: break-word;
-}
-
-@media (max-width: 480px) {
-  .add-emoji {
-    font-size: 1.15rem;
-  }
-  .add-label {
-    font-size: 0.68rem;
-  }
-}
-
-@media (min-width: 600px) {
-  .add-sticky {
-    margin: 0 -20px;
-    padding-left: 20px;
-    padding-right: 20px;
-  }
+.log-row .log-btn {
+  flex: 0 0 auto;
 }
 
 /* Combined "log at a time" button */
 .log-btn {
-  width: 100%;
-  margin-top: 8px;
   background: var(--primary-soft);
   border: 1px solid var(--primary);
   color: var(--primary-dark);
   font-weight: 600;
+  white-space: nowrap;
 }
 .log-btn:active {
   background: var(--primary);
   color: #fff;
+}
+
+@media (max-width: 599px) {
+  /* Keep banner + button on one line: drop the redundant label, tighten type. */
+  .log-row .next-feeding {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .log-row .nf-label {
+    display: none;
+  }
+  .log-row .nf-emoji {
+    font-size: 1.3rem;
+  }
+  .log-row .nf-time {
+    font-size: 1rem;
+  }
+  .log-row .nf-count {
+    font-size: 0.8rem;
+  }
+  .log-row .log-btn {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
 }
 
 /* Timeline event-type filter */
@@ -1157,16 +1209,6 @@ input[type="number"] {
   color: var(--muted);
 }
 
-/* Summary: highlighted total + supplement names */
-.stat-total {
-  background: linear-gradient(135deg, var(--primary-soft), #f1ecdd);
-  border: 1px solid var(--primary);
-}
-.stat-supps {
-  font-size: 0.95rem;
-  line-height: 1.2;
-}
-
 @media (min-width: 600px) {
   .modal-overlay {
     align-items: center;
@@ -1174,67 +1216,6 @@ input[type="number"] {
   }
   .modal {
     border-radius: 20px;
-  }
-}
-
-/* ------------------------------------------------- Last activity strip 🕐 */
-.last-activity {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.la-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--card);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  padding: 8px 12px;
-  min-width: 0;
-}
-.la-emoji {
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.la-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.la-label {
-  font-size: 0.72rem;
-  color: var(--muted);
-  line-height: 1.2;
-}
-.la-ago {
-  font-size: 0.95rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* 5 chips on phones → 2+2+1; let the last one span the full row. */
-.la-chip:last-child {
-  grid-column: span 2;
-}
-@media (min-width: 600px) {
-  .last-activity {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .la-chip:last-child {
-    grid-column: auto;
-  }
-  .la-chip {
-    gap: 8px;
-    padding: 8px 10px;
-  }
-  .la-emoji {
-    font-size: 1.25rem;
-  }
-  .la-ago {
-    font-size: 0.9rem;
   }
 }
 

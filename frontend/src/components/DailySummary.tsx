@@ -2,45 +2,34 @@ import type { DailySummary } from "../types";
 import { formatHours, formatMl } from "../dates";
 import { useLang } from "../i18n";
 
+/**
+ * 🧷 Compact "today at a glance" cards for the sticky top band: milk
+ * (total + breast/formula split), sleep, and diaper/shower/supplement counts.
+ */
 export function DailySummaryCard({ daily }: { daily: DailySummary }) {
   const { lang, t } = useLang();
-  const supps = daily.supplements.length ? daily.supplements.join(", ") : "—";
   return (
-    <section className="card summary">
-      <div className="summary-grid">
-        <div className="stat stat-total">
-          <div className="stat-value">{formatMl(daily.totalMl, lang)}</div>
-          <div className="stat-label">{t("summary.totalMilk")}</div>
+    <div className="band-summary">
+      <div className="sum-card">
+        <div className="sum-value">{formatMl(daily.totalMl, lang)}</div>
+        <div className="sum-sub">
+          🤱 {daily.breastMl} · 🍼 {daily.formulaMl}
         </div>
-        <div className="stat">
-          <div className="stat-value">{formatMl(daily.breastMl, lang)}</div>
-          <div className="stat-label">{t("summary.breast")}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{formatMl(daily.formulaMl, lang)}</div>
-          <div className="stat-label">{t("summary.formula")}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{formatHours(daily.sleepHours, lang)}</div>
-          <div className="stat-label">{t("summary.sleep")}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{daily.peeCount}</div>
-          <div className="stat-label">{t("summary.pee")}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{daily.poopCount}</div>
-          <div className="stat-label">{t("summary.poop")}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{daily.showerCount}</div>
-          <div className="stat-label">{t("summary.shower")}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value stat-supps">{supps}</div>
-          <div className="stat-label">{t("summary.supplements")}</div>
-        </div>
+        <div className="sum-label">{t("summary.milk")}</div>
       </div>
-    </section>
+      <div className="sum-card">
+        <div className="sum-value">{formatHours(daily.sleepHours, lang)}</div>
+        <div className="sum-label">{t("summary.sleep")}</div>
+      </div>
+      <div className="sum-card" title={daily.supplements.join(", ")}>
+        <div className="sum-value sum-counts">
+          <span>💧{daily.peeCount}</span>
+          <span>💩{daily.poopCount}</span>
+          <span>🚿{daily.showerCount}</span>
+          <span>💊{daily.supplements.length}</span>
+        </div>
+        <div className="sum-label">{t("summary.care")}</div>
+      </div>
+    </div>
   );
 }

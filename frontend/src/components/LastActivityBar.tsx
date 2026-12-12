@@ -13,11 +13,10 @@ const ITEMS: { key: keyof LastActivity; emoji: string; labelKey: string }[] = [
 ];
 
 /**
- * 🕐 "Last activity" strip at the top of the timeline: when the baby last
- * breast-fed, bottle-fed, pooped, had a shower, and woke up — as live
- * "... ago" labels.
- * Refetches when `refreshKey` changes (after logs change) and re-renders
- * every minute so the labels stay fresh.
+ * 🕐 Compact "last activity" minis inside the sticky top band: when the baby
+ * last breast-fed, bottle-fed, pooped, had a shower, and woke up — as live
+ * "... ago" labels. Refetches when `refreshKey` changes (after logs change)
+ * and re-renders every minute so the labels stay fresh.
  */
 export function LastActivityBar({ refreshKey }: { refreshKey?: string }) {
   const { t, lang } = useLang();
@@ -47,17 +46,15 @@ export function LastActivityBar({ refreshKey }: { refreshKey?: string }) {
   if (!ITEMS.some(({ key }) => data[key])) return null;
 
   return (
-    <div className="last-activity">
+    <div className="band-last">
       {ITEMS.map(({ key, emoji, labelKey }) => {
         const iso = data[key];
+        if (!iso) return null;
         return (
-          <div className="la-chip" key={key}>
-            <span className="la-emoji">{emoji}</span>
-            <span className="la-text">
-              <span className="la-label">{t(labelKey)}</span>
-              <span className="la-ago">{iso ? formatAgo(iso, lang, now) : "—"}</span>
-            </span>
-          </div>
+          <span className="la-mini" key={key} title={t(labelKey)}>
+            <span className="la-mini-emoji">{emoji}</span>
+            <b>{formatAgo(iso, lang, now)}</b>
+          </span>
         );
       })}
     </div>

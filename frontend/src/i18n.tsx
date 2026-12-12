@@ -13,14 +13,9 @@ const en: Record<string, string> = {
   "nav.today": "Today",
   "lang.toggle": "EN",
 
-  "summary.totalMilk": "🥛 Total milk",
-  "summary.breast": "🤱 Breast",
-  "summary.formula": "🍼 Formula",
-  "summary.sleep": "😴 Sleep",
-  "summary.pee": "💧 Pee",
-  "summary.poop": "💩 Poop",
-  "summary.shower": "🚿 Shower",
-  "summary.supplements": "💊 Supplements",
+  "summary.milk": "Milk",
+  "summary.sleep": "Sleep",
+  "summary.care": "Diaper & care",
 
   "timeline.today": "Today",
 
@@ -274,14 +269,9 @@ const zh: Record<string, string> = {
   "nav.today": "今天",
   "lang.toggle": "中文",
 
-  "summary.totalMilk": "🥛 总奶量",
-  "summary.breast": "🤱 母乳",
-  "summary.formula": "🍼 配方奶",
-  "summary.sleep": "😴 睡眠",
-  "summary.pee": "💧 小便",
-  "summary.poop": "💩 大便",
-  "summary.shower": "🚿 洗澡",
-  "summary.supplements": "💊 补充剂",
+  "summary.milk": "奶量",
+  "summary.sleep": "睡眠",
+  "summary.care": "护理",
 
   "timeline.today": "今天",
 
