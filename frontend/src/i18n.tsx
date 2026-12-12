@@ -40,12 +40,12 @@ const en: Record<string, string> = {
   "add.poop": "Poop",
   "add.shower": "Shower",
   "add.supplement": "Supplement",
-  "add.log": "Log at a time",
+  "add.log": "Add new entry",
 
   "filter.title": "Show",
   "filter.noneShown": "No events match the selected filter.",
 
-  "log.title": "Log at a time",
+  "log.title": "Add new entry",
   "log.time": "Time",
   "log.breast": "Breast",
   "log.bottle": "Bottle",
@@ -296,12 +296,12 @@ const zh: Record<string, string> = {
   "add.poop": "大便",
   "add.shower": "洗澡",
   "add.supplement": "补充剂",
-  "add.log": "一次记录",
+  "add.log": "添加记录",
 
   "filter.title": "显示",
   "filter.noneShown": "没有符合筛选的事件。",
 
-  "log.title": "一次记录",
+  "log.title": "添加记录",
   "log.time": "时间",
   "log.breast": "母乳",
   "log.bottle": "奶瓶",

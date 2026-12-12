@@ -295,12 +295,18 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 4px 10px;
 }
 .la-mini {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  padding: 4px 10px;
   font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
@@ -329,7 +335,6 @@ h2 {
   }
   .band-last {
     flex: 1;
-    justify-content: flex-end;
   }
 }
 
@@ -739,56 +744,38 @@ input[type="number"] {
   color: var(--primary-dark);
 }
 
-/* ------------------------------------------ Next feeding + log row */
-/* The "log at a time" button shares a row with the next-feeding banner. */
+/* "Log at a time" (left, at least half the row) + next-feeding banner
+   (right). Stacked on phones. */
 .log-row {
   display: flex;
   align-items: stretch;
   gap: 8px;
 }
+.log-row .log-btn {
+  flex: 1 1 50%;
+}
 .log-row .next-feeding {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   margin-bottom: 0;
 }
-.log-row .log-btn {
-  flex: 0 0 auto;
-}
 
-/* Combined "log at a time" button */
+/* Combined "log at a time" button — the primary action, filled green */
 .log-btn {
-  background: var(--primary-soft);
+  background: var(--primary);
   border: 1px solid var(--primary);
-  color: var(--primary-dark);
-  font-weight: 600;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
   white-space: nowrap;
 }
 .log-btn:active {
-  background: var(--primary);
-  color: #fff;
+  background: var(--primary-dark);
 }
 
 @media (max-width: 599px) {
-  /* Keep banner + button on one line: drop the redundant label, tighten type. */
-  .log-row .next-feeding {
-    gap: 6px;
-    padding: 8px 10px;
-  }
-  .log-row .nf-label {
-    display: none;
-  }
-  .log-row .nf-emoji {
-    font-size: 1.3rem;
-  }
-  .log-row .nf-time {
-    font-size: 1rem;
-  }
-  .log-row .nf-count {
-    font-size: 0.8rem;
-  }
-  .log-row .log-btn {
-    padding: 8px 10px;
-    font-size: 0.85rem;
+  .log-row {
+    flex-direction: column;
   }
 }
 

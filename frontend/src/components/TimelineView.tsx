@@ -374,10 +374,10 @@ export function TimelineView({ date, refreshSignal }: Props) {
       </div>
 
       <div className="log-row">
-        <NextFeedingBanner date={date} />
         <button className="btn log-btn" onClick={openLog}>
-          ⏱️ {t("add.log")}
+          + {t("add.log")}
         </button>
+        <NextFeedingBanner date={date} />
       </div>
 
       <div className="filter-bar">
