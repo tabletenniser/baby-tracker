@@ -35,9 +35,9 @@ export function LastActivityBar({ refreshKey }: { refreshKey?: string }) {
     };
   }, [refreshKey]);
 
-  // Re-render every minute so the "ago" labels stay current.
+  // Re-render every 30s so the "ago" labels stay current between refetches.
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60_000);
+    const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
 

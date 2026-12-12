@@ -437,6 +437,12 @@ def set_day_cutoff(body: DayCutoffSet):
 # --------------------------------------------------------------------------- #
 # Next feeding time
 # --------------------------------------------------------------------------- #
+@app.get("/api/updated-at")
+def get_updated_at():
+    """Server-side change stamp: other open clients poll this to detect remote writes."""
+    return {"updatedAt": store.read().get("_meta", {}).get("updatedAt", 0)}
+
+
 @app.get("/api/next-feeding")
 def get_next_feeding():
     nf = store.read().get("nextFeeding") or {}

@@ -36,6 +36,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 // Baby
 export const getBaby = () => request<Baby>("/api/baby");
+export const getUpdatedAt = () => request<{ updatedAt: number }>("/api/updated-at");
 export const setBaby = (baby: Baby) =>
   request<Baby>("/api/baby", { method: "PUT", body: JSON.stringify(baby) });
 

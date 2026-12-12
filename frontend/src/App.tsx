@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getBaby } from "./api";
+import { getBaby, getUpdatedAt } from "./api";
 import { addDays, ageLabel, todayStr } from "./dates";
 import { useLang } from "./i18n";
 import { getUrlParam, setUrlParam } from "./url";
@@ -28,6 +28,35 @@ export default function App() {
   const [showData, setShowData] = useState(false);
   const [refreshSignal, setRefreshSignal] = useState(0);
   const topbarRef = useRef<HTMLElement>(null);
+
+  // 🔄 Poll the server for remote changes so several open clients stay in
+  // sync: when another device writes, bump refreshSignal to refetch the views.
+  const signalRef = useRef(refreshSignal);
+  signalRef.current = refreshSignal;
+  const lastSeenRef = useRef<number | null>(null);
+  const ownBumpRef = useRef(0);
+  useEffect(() => {
+    const id = setInterval(async () => {
+      try {
+        const { updatedAt } = await getUpdatedAt();
+        if (lastSeenRef.current === null) {
+          lastSeenRef.current = updatedAt;
+          return;
+        }
+        if (updatedAt === lastSeenRef.current) return;
+        lastSeenRef.current = updatedAt;
+        if (ownBumpRef.current !== signalRef.current) {
+          // Our own change already triggered a refetch; just remember the stamp.
+          ownBumpRef.current = signalRef.current;
+          return;
+        }
+        setRefreshSignal((s) => s + 1);
+      } catch {
+        // Server unreachable (restarting, offline): retry on the next tick.
+      }
+    }, 10_000);
+    return () => clearInterval(id);
+  }, []);
 
   // Expose the topbar height as a CSS var so the timeline's add-bar can
   // stick directly below it (the topbar wraps to two rows on narrow screens).
