@@ -273,7 +273,7 @@ const zh: Record<string, string> = {
 
   "timeline.today": "今天",
 
-  "nextfeeding.set": "下次喂奶",
+  "nextfeeding.set": "下次喂奶时间",
   "nextfeeding.time": "下次喂奶时间",
   "nextfeeding.label": "下次喂奶",
   "nextfeeding.in": "{m}后",
