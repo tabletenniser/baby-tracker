@@ -7,6 +7,7 @@ survives server restarts. Override the file location with BABY_DATA_FILE.
 import json
 import os
 import threading
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Callable, Dict
@@ -61,6 +62,9 @@ def write(mutator: Callable[[Dict[str, Any]], None]) -> Dict[str, Any]:
     with _lock:
         data = _load()
         mutator(data)
+        # Change stamp so other open clients can poll /api/updated-at and
+        # refetch when this client writes.
+        data.setdefault("_meta", {})["updatedAt"] = int(time.time() * 1000)
         _save(data)
         return data
 
