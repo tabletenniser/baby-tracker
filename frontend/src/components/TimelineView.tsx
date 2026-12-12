@@ -12,9 +12,7 @@ import { formatHours, formatMins, formatMl, shortDate, timeOf, todayStr } from "
 import { supplementLabel, useLang } from "../i18n";
 import type {
   Elimination,
-  ElimType,
   Feeding,
-  FeedingType,
   LogInitial,
   Note,
   Shower,
@@ -27,6 +25,7 @@ import { DayCutoffControl } from "./DayCutoffControl";
 import { EliminationForm } from "./EliminationForm";
 import { FeedingForm } from "./FeedingForm";
 import { FeedingTrend } from "./FeedingTrend";
+import { LastActivityBar } from "./LastActivityBar";
 import { LogForm } from "./LogForm";
 import { NextFeedingBanner } from "./NextFeedingBanner";
 import { MilkCurve } from "./MilkCurve";
@@ -250,8 +249,9 @@ export function TimelineView({ date, refreshSignal }: Props) {
   const [editNote, setEditNote] = useState<Note | null>(null);
   const [editLog, setEditLog] = useState<LogInitial | null>(null);
   const [logFormKey, setLogFormKey] = useState(0);
-  const [addType, setAddType] = useState<FeedingType | ElimType | null>(null);
   const [hiddenCats, setHiddenCats] = useState<Set<Cat>>(new Set());
+  // Bumped after every log change so the last-activity strip refetches.
+  const [activityKey, setActivityKey] = useState(0);
 
   function toggleCat(cat: Cat) {
     setHiddenCats((prev) => {
@@ -265,6 +265,7 @@ export function TimelineView({ date, refreshSignal }: Props) {
   const refresh = useCallback(async () => {
     try {
       setData(await getTimeline(date));
+      setActivityKey((k) => k + 1);
     } catch (e) {
       console.error(e);
     }
@@ -282,7 +283,6 @@ export function TimelineView({ date, refreshSignal }: Props) {
     setEditShower(null);
     setEditNote(null);
     setEditLog(null);
-    setAddType(null);
     (async () => {
       try {
         const d = await getTimeline(date);
@@ -296,7 +296,7 @@ export function TimelineView({ date, refreshSignal }: Props) {
     };
   }, [date, refreshSignal]);
 
-  function openAdd(kind: Kind | "log", addType?: FeedingType | ElimType) {
+  function openLog() {
     setEditFeeding(null);
     setEditSleep(null);
     setEditElim(null);
@@ -304,9 +304,8 @@ export function TimelineView({ date, refreshSignal }: Props) {
     setEditShower(null);
     setEditNote(null);
     setEditLog(null);
-    setAddType(addType ?? null);
-    if (kind === "log") setLogFormKey((k) => k + 1);
-    setModal(kind);
+    setLogFormKey((k) => k + 1);
+    setModal("log");
   }
 
   function openEdit(group: Group) {
@@ -341,7 +340,6 @@ export function TimelineView({ date, refreshSignal }: Props) {
     setEditShower(null);
     setEditNote(null);
     setEditLog(null);
-    setAddType(null);
   }
 
   async function handleDelete(group: Group) {
@@ -370,48 +368,18 @@ export function TimelineView({ date, refreshSignal }: Props) {
 
   return (
     <>
-      <NextFeedingBanner date={date} />
-      {data && <DailySummaryCard daily={data.daily} />}
+      <div className="top-sticky">
+        <div className="top-band">
+          {data && <DailySummaryCard daily={data.daily} />}
+          <LastActivityBar refreshKey={`${refreshSignal ?? 0}-${activityKey}`} />
+        </div>
 
-      <div className="add-sticky">
-      <div className="add-bar">
-        <button className="btn add-btn" onClick={() => openAdd("feeding", "breast")}>
-          <span className="add-emoji">🤱</span>
-          <span className="add-label">{t("add.breast")}</span>
-        </button>
-        <button className="btn add-btn" onClick={() => openAdd("feeding", "bottle")}>
-          <span className="add-emoji">🍼</span>
-          <span className="add-label">{t("add.bottle")}</span>
-        </button>
-        <button className="btn add-btn" onClick={() => openAdd("sleep")}>
-          <span className="add-emoji">😴</span>
-          <span className="add-label">{t("add.sleep")}</span>
-        </button>
-        <button className="btn add-btn" onClick={() => openAdd("elimination", "pee")}>
-          <span className="add-emoji">💧</span>
-          <span className="add-label">{t("add.pee")}</span>
-        </button>
-        <button className="btn add-btn" onClick={() => openAdd("elimination", "poop")}>
-          <span className="add-emoji">💩</span>
-          <span className="add-label">{t("add.poop")}</span>
-        </button>
-        <button className="btn add-btn" onClick={() => openAdd("shower")}>
-          <span className="add-emoji">🚿</span>
-          <span className="add-label">{t("add.shower")}</span>
-        </button>
-        <button className="btn add-btn" onClick={() => openAdd("supplement")}>
-          <span className="add-emoji">💊</span>
-          <span className="add-label">{t("add.supplement")}</span>
-        </button>
-        <button className="btn add-btn" onClick={() => openAdd("note")}>
-          <span className="add-emoji">📝</span>
-          <span className="add-label">{t("add.note")}</span>
-        </button>
-      </div>
-
-      <button className="btn log-btn" onClick={() => openAdd("log")}>
-        ⏱️ {t("add.log")}
-      </button>
+        <div className="log-row">
+          <button className="btn log-btn" onClick={openLog}>
+            + {t("add.log")}
+          </button>
+          <NextFeedingBanner date={date} />
+        </div>
       </div>
 
       <div className="filter-bar">
@@ -490,7 +458,6 @@ export function TimelineView({ date, refreshSignal }: Props) {
             date={date}
             cutoff={data?.cutoff}
             initial={editFeeding}
-            initialType={addType as FeedingType | undefined}
             onSubmit={async () => {
               closeModal();
               await refresh();
@@ -522,7 +489,6 @@ export function TimelineView({ date, refreshSignal }: Props) {
             date={date}
             cutoff={data?.cutoff}
             initial={editElim}
-            initialType={addType as ElimType | undefined}
             onSubmit={async () => {
               closeModal();
               await refresh();

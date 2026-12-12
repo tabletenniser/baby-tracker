@@ -235,27 +235,111 @@ h2 {
   gap: 8px;
 }
 
-/* Summary — 2 rows of 4 on phones, single row on wider screens */
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* ------------------------------------------------- Sticky top block */
+/* At-a-glance band + action row, locked below the topbar while scrolling.
+   Background matches the page gradient (fixed attachment) so it blends in
+   when stuck. */
+.top-sticky {
+  position: sticky;
+  top: var(--topbar-h, 64px);
+  z-index: 9;
+  margin: 0 -12px;
+  padding: 8px 12px 10px;
+  background: linear-gradient(160deg, var(--bg-1), var(--bg-2)) fixed;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
-.stat {
+@media (min-width: 600px) {
+  .top-sticky {
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+.top-band {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.band-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sum-card {
   background: var(--primary-soft);
   border-radius: 12px;
-  padding: 8px 5px;
+  padding: 6px 10px;
   text-align: center;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.stat-value {
-  font-size: 1.05rem;
+.sum-value {
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1.3;
 }
-.stat-label {
-  font-size: 0.72rem;
+.sum-counts {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  column-gap: 10px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.sum-sub {
+  font-size: 0.7rem;
   color: var(--muted);
-  margin-top: 2px;
-  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+}
+.la-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  /* Same tile chrome as .sum-card; only the background color differs. */
+  background: #fff;
+  border: none;
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.la-mini b {
+  color: var(--ink);
+}
+.la-mini-emoji {
+  font-size: 1rem;
+  line-height: 1;
+}
+/* Wide screens: one full-width row of equal tiles — 3 summary cards +
+   5 last-activity chips, no dead space. `display: contents` on the wrappers
+   lets their children become the grid items. */
+@media (min-width: 900px) {
+  .top-band {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+  .band-summary,
+  .band-last {
+    display: contents;
+  }
 }
 
 /* ------------------------------------------------------------------ Fields */
@@ -613,9 +697,6 @@ input[type="number"] {
   .app {
     padding: 0 20px 40px;
   }
-  .summary-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
   .card {
     padding: 20px;
   }
@@ -667,77 +748,56 @@ input[type="number"] {
   color: var(--primary-dark);
 }
 
-/* ------------------------------------------------------------- Add bar */
-/* Sticky wrapper: keeps the add buttons + log button visible below the
-   topbar while scrolling the timeline. Background matches the page
-   gradient (fixed attachment) so it blends in when stuck. */
-.add-sticky {
-  position: sticky;
-  top: var(--topbar-h, 64px);
-  z-index: 9;
-  margin: 0 -12px;
-  padding: 10px 12px 12px;
-  background: linear-gradient(160deg, var(--bg-1), var(--bg-2)) fixed;
-}
-.add-bar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
-  gap: 6px;
-}
-.add-btn {
-  background: #fff;
-  border: 1px solid var(--line);
-  color: var(--ink);
+/* "+ Add new entry" (left half) + next-feeding banner (right), one line. */
+.log-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 8px 4px;
-  min-height: 56px;
-  text-align: center;
+  gap: 8px;
 }
-.add-emoji {
-  font-size: 1.25rem;
-  line-height: 1;
+.log-row .log-btn {
+  flex: 0 0 50%;
 }
-.add-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.1;
-  max-width: 100%;
-  overflow-wrap: break-word;
+.log-row .next-feeding {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+  gap: 6px;
+  padding: 10px 12px;
 }
 
-@media (max-width: 480px) {
-  .add-emoji {
-    font-size: 1.15rem;
-  }
-  .add-label {
-    font-size: 0.68rem;
-  }
-}
-
-@media (min-width: 600px) {
-  .add-sticky {
-    margin: 0 -20px;
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-}
-
-/* Combined "log at a time" button */
+/* Combined "log at a time" button — the primary action, filled green */
 .log-btn {
-  width: 100%;
-  margin-top: 8px;
-  background: var(--primary-soft);
+  background: var(--primary);
   border: 1px solid var(--primary);
-  color: var(--primary-dark);
-  font-weight: 600;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
 }
 .log-btn:active {
-  background: var(--primary);
-  color: #fff;
+  background: var(--primary-dark);
+}
+
+@media (max-width: 899px) {
+  /* The 🐄 emoji already says "next feeding"; the label eats the width
+     the countdown/actions need on narrower rows. */
+  .log-row .nf-label {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .log-row .log-btn {
+    flex: 0 0 42%;
+    font-size: 0.95rem;
+    padding: 10px 8px;
+  }
+  /* Keep the banner on one line while stuck on phones. */
+  .log-row .nf-count {
+    display: none;
+  }
+  .log-row .nf-actions .btn {
+    padding: 4px 8px;
+  }
 }
 
 /* Timeline event-type filter */
@@ -1155,16 +1215,6 @@ input[type="number"] {
 }
 .growth-tooltip-row span {
   color: var(--muted);
-}
-
-/* Summary: highlighted total + supplement names */
-.stat-total {
-  background: linear-gradient(135deg, var(--primary-soft), #f1ecdd);
-  border: 1px solid var(--primary);
-}
-.stat-supps {
-  font-size: 0.95rem;
-  line-height: 1.2;
 }
 
 @media (min-width: 600px) {
