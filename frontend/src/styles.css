@@ -278,7 +278,7 @@ h2 {
   justify-content: center;
 }
 .sum-value {
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -287,7 +287,7 @@ h2 {
   grid-template-columns: repeat(2, auto);
   justify-content: center;
   column-gap: 10px;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1.3;
 }
 .sum-sub {
@@ -314,8 +314,8 @@ h2 {
   border: none;
   border-radius: 12px;
   box-shadow: none;
-  padding: 6px 10px;
-  font-size: 0.8rem;
+  padding: 6px 5px;
+  font-size: 0.85rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -323,7 +323,7 @@ h2 {
   color: var(--ink);
 }
 .la-mini-emoji {
-  font-size: 1rem;
+  font-size: 0.85rem;
   line-height: 1;
 }
 /* Wide screens: one full-width row of equal tiles — 3 summary cards +
