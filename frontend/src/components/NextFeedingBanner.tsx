@@ -109,9 +109,8 @@ export function NextFeedingBanner({ date }: { date: string }) {
   const overdue = diffMin < 0;
   const sameDay = value.slice(0, 10) === todayStr();
   return (
-    <div className={`next-feeding${overdue ? " overdue" : ""}`}>
+    <div className={`next-feeding${overdue ? " overdue" : ""}`} title={t("nextfeeding.label")}>
       <span className="nf-emoji">🐄</span>
-      <span className="nf-label">{t("nextfeeding.label")}</span>
       <span className="nf-time">
         {sameDay ? timeOf(value) : `${shortDate(value.slice(0, 10), lang)} ${timeOf(value)}`}
       </span>
