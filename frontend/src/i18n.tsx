@@ -18,7 +18,7 @@ const en: Record<string, string> = {
 
   "timeline.today": "Today",
 
-  "nextfeeding.set": "Set next feeding time",
+  "nextfeeding.set": "Next feeding time",
   "nextfeeding.time": "Next feeding time",
   "nextfeeding.label": "Next feeding",
   "nextfeeding.in": "in {m}",
@@ -273,7 +273,7 @@ const zh: Record<string, string> = {
 
   "timeline.today": "今天",
 
-  "nextfeeding.set": "设置下次喂奶时间",
+  "nextfeeding.set": "下次喂奶",
   "nextfeeding.time": "下次喂奶时间",
   "nextfeeding.label": "下次喂奶",
   "nextfeeding.in": "{m}后",
