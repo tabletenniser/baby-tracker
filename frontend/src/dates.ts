@@ -114,6 +114,24 @@ export function formatHours(hours: number, lang: Lang = "en"): string {
   return `${h}h ${m}m`;
 }
 
+/**
+ * Sleep duration split into hour and minute parts so the summary tile can
+ * put them on two lines instead of one long overflow-prone string.
+ * `m` is null when there are no whole hours or no leftover minutes.
+ */
+export function formatSleepParts(hours: number, lang: Lang = "en"): { h: string; m: string | null } {
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  if (lang === "zh") {
+    if (h === 0) return { h: `${m}分钟`, m: null };
+    if (m === 0) return { h: `${h}小时`, m: null };
+    return { h: `${h}小时`, m: `${m}分` };
+  }
+  if (h === 0) return { h: `${m}m`, m: null };
+  if (m === 0) return { h: `${h}h`, m: null };
+  return { h: `${h}h`, m: `${m}m` };
+}
+
 /** "Xm" (or "Xh Ym") from whole minutes, EN or 中文. */
 export function formatMins(mins: number, lang: Lang = "en"): string {
   const m = Math.round(mins);

@@ -1,6 +1,40 @@
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { DailySummary } from "../types";
-import { formatHours, formatMl } from "../dates";
+import { formatMl, formatSleepParts } from "../dates";
 import { useLang } from "../i18n";
+
+/**
+ * 🔍 Shrinks its text just enough to stay on one line (never below `minPx`),
+ * so huge totals like "99999 毫升" stay fully readable instead of being
+ * clipped or wrapped mid-number.
+ */
+function FitText({
+  children,
+  className,
+  minPx,
+}: {
+  children: ReactNode;
+  className: string;
+  minPx: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    let size = base;
+    while (el.scrollWidth > el.clientWidth && size > minPx) {
+      size -= 0.5;
+      el.style.fontSize = `${size}px`;
+    }
+  });
+  return (
+    <div ref={ref} className={className} style={{ whiteSpace: "nowrap" }}>
+      {children}
+    </div>
+  );
+}
 
 /**
  * 🧷 Compact "today at a glance" cards for the sticky top band: milk
@@ -9,16 +43,23 @@ import { useLang } from "../i18n";
  */
 export function DailySummaryCard({ daily }: { daily: DailySummary }) {
   const { lang, t } = useLang();
+  const sleep = formatSleepParts(daily.sleepHours, lang);
   return (
     <div className="band-summary">
       <div className="sum-card" title={t("summary.milk")}>
-        <div className="sum-value">🥛 {formatMl(daily.totalMl, lang)}</div>
-        <div className="sum-sub">
+        <FitText className="sum-value" minPx={9}>
+          🥛 {formatMl(daily.totalMl, lang)}
+        </FitText>
+        <FitText className="sum-sub" minPx={8.5}>
           🤱 {daily.breastMl} · 🍼 {daily.formulaMl}
-        </div>
+        </FitText>
       </div>
       <div className="sum-card" title={t("summary.sleep")}>
-        <div className="sum-value">😴 {formatHours(daily.sleepHours, lang)}</div>
+        {/* Hours and minutes on separate lines keep the tile narrow. */}
+        <div className="sum-value sum-sleep">
+          <span>😴 {sleep.h}</span>
+          {sleep.m ? <span>{sleep.m}</span> : null}
+        </div>
       </div>
       <div className="sum-card" title={daily.supplements.join(", ")}>
         <div className="sum-value sum-counts">
