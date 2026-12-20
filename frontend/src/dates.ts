@@ -48,21 +48,43 @@ export function addDays(dateStr: string, delta: number): string {
 
 /**
  * Default datetime for a form targeting `date`:
- * - today → current time
+ * - viewing calendar today → the real current moment, always (never shifted
+ *   to tomorrow just because the time is before the day cutoff)
  * - other days → that day at the current time (convenient for backfilling)
  *
- * Cutoff-aware: a "day" runs from `cutoff` to the next day's cutoff. If the
- * current time is before the cutoff (e.g. 1:30am with a 3am cutoff), the record
- * belongs to the *next* calendar date, so we default to `date + 1` to keep it
- * inside the viewed day.
+ * Cutoff handling for backfills: a "day" runs from `cutoff` to the next
+ * day's cutoff, so a pre-cutoff time (e.g. 1:30am with a 3am cutoff) on
+ * calendar date D belongs to day D−1. To keep a backfilled entry on the
+ * viewed day D, default to D+1 at that time. Day *attribution* itself is
+ * decided by the backend (day_for); this only picks a sensible start value.
  */
 export function defaultDateTime(date: string, cutoff = "00:00"): string {
   const now = new Date();
   const h = String(now.getHours()).padStart(2, "0");
   const mi = String(now.getMinutes()).padStart(2, "0");
   const currentHM = `${h}:${mi}`;
+  if (date === todayStr()) return `${date}T${currentHM}`;
   const nextDate = currentHM < cutoff ? addDays(date, 1) : date;
   return `${nextDate}T${currentHM}`;
+}
+
+/**
+ * The cutoff-aware "today": the day currently in progress, mirroring the
+ * backend's day_for(). A day D spans [D+cutoff, D+1+cutoff), so before the
+ * cutoff the current day is still yesterday's calendar date.
+ * `overrides` maps YYYY-MM-DD → HH:MM per-day cutoffs (fall back to global).
+ */
+export function cutoffAwareToday(
+  globalCutoff = "00:00",
+  overrides: Record<string, string> = {}
+): string {
+  const now = new Date();
+  const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const cutoffFor = (d: string) => overrides[d] ?? globalCutoff ?? "00:00";
+  const d0 = todayStr();
+  if (hm >= cutoffFor(d0)) return d0;
+  const prev = addDays(d0, -1);
+  return hm < cutoffFor(prev) ? prev : d0;
 }
 
 /** Exact age: "X days old" for young babies, else "X months Y days old" (EN) / 中文. */

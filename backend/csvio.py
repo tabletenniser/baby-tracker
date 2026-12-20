@@ -364,10 +364,22 @@ def _import_new_row(imp, row, i):
     amount = _num(row.get("breast_ml"))
     left_time = (row.get("left_time") or "").strip()
     right_time = (row.get("right_time") or "").strip()
-    if amount > 0 or left > 0 or right > 0 or before > 0:
+    if left > 0 or right > 0:
         imp.add("feedings", {
             "datetime": dt, "type": "breast",
             "weights": build_breast_weights(before, left, right, amount, left_time, right_time),
+        })
+    elif amount > 0 and not before:
+        # Total-only volume entry (unknown split, no before weight) — direct.
+        imp.add("feedings", {
+            "datetime": dt, "type": "breast",
+            "directBreastMl": amount, "weights": [],
+        })
+    elif amount > 0 or before > 0:
+        # Total with a before weight: keep weights so the growth chart sees it.
+        imp.add("feedings", {
+            "datetime": dt, "type": "breast",
+            "weights": build_breast_weights(before, None, None, amount),
         })
 
     # bottle feeding
@@ -441,10 +453,21 @@ def _import_old_row(imp, row, i):
         amount = _num(row.get("amount_ml"))
         left_time = (row.get("left_time") or "").strip()
         right_time = (row.get("right_time") or "").strip()
-        imp.add("feedings", {
-            "datetime": dt, "type": "breast",
-            "weights": build_breast_weights(before, left, right, amount, left_time, right_time),
-        })
+        if left > 0 or right > 0:
+            imp.add("feedings", {
+                "datetime": dt, "type": "breast",
+                "weights": build_breast_weights(before, left, right, amount, left_time, right_time),
+            })
+        elif amount > 0 and not before:
+            imp.add("feedings", {
+                "datetime": dt, "type": "breast",
+                "directBreastMl": amount, "weights": [],
+            })
+        else:
+            imp.add("feedings", {
+                "datetime": dt, "type": "breast",
+                "weights": build_breast_weights(before, None, None, amount),
+            })
     elif raw_type == "bottle":
         formula = _num(row.get("formula_ml"))
         if formula == 0:

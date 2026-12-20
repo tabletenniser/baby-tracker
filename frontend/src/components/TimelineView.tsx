@@ -170,7 +170,8 @@ function buildItems(data: TimelineData, t: T, lang: "en" | "zh"): Item[] {
       id: n.id,
     });
   }
-  items.sort((a, b) => a.sortTime.localeCompare(b.sortTime));
+  // Reverse chronological: latest timestamp first, earliest last.
+  items.sort((a, b) => b.sortTime.localeCompare(a.sortTime));
   return items;
 }
 
@@ -235,9 +236,10 @@ function buildLogInitial(group: Group, data: TimelineData): LogInitial {
 interface Props {
   date: string;
   refreshSignal?: number;
+  currentDay?: string; // cutoff-aware "today" (see dates.cutoffAwareToday)
 }
 
-export function TimelineView({ date, refreshSignal }: Props) {
+export function TimelineView({ date, refreshSignal, currentDay }: Props) {
   const { lang, t } = useLang();
   const [data, setData] = useState<TimelineData | null>(null);
   const [modal, setModal] = useState<ModalKind>(null);
@@ -403,7 +405,7 @@ export function TimelineView({ date, refreshSignal }: Props) {
       <section className="card">
         <div className="timeline-head">
           <h2 className="card-title">
-            {date === todayStr() ? t("timeline.today") : shortDate(date, lang)}
+            {date === (currentDay ?? todayStr()) ? t("timeline.today") : shortDate(date, lang)}
           </h2>
           {data && (
             <DayCutoffControl date={date} currentCutoff={data.cutoff} onChanged={refresh} />
