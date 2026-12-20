@@ -26,6 +26,7 @@ export interface Feeding {
   datetime: string;
   type: FeedingType;
   weights: WeightEntry[];
+  directBreastMl?: number | null; // breast entered directly in ml (no weights)
   bottleFormulaMl: number | null;
   bottleBreastMl: number | null;
   breastMl: number;
@@ -40,6 +41,7 @@ export interface FeedingInput {
   datetime: string;
   type: FeedingType;
   weights?: WeightEntry[];
+  directBreastMl?: number | null; // breast entered directly in ml (no weights)
   bottleFormulaMl?: number | null;
   bottleBreastMl?: number | null;
 }

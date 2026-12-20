@@ -90,6 +90,14 @@ interface Props {
 export function LogForm({ date, cutoff, initial, onSubmit, onSaved, onCancel }: Props) {
   const { lang, t } = useLang();
   const [datetime, setDatetime] = useState(initial?.datetime ?? defaultDateTime(date, cutoff));
+  // breast — mutually exclusive entry methods, weight by default.
+  // Direct-volume records reopen in volume mode.
+  const [breastMode, setBreastMode] = useState<"weight" | "volume">(
+    initial?.breast?.directBreastMl != null ? "volume" : "weight"
+  );
+  const [breastVolume, setBreastVolume] = useState(
+    initial?.breast?.directBreastMl != null ? String(initial.breast.directBreastMl) : ""
+  );
   // breast (multi-weight, like the feeding form)
   const [weights, setWeights] = useState<WeightRow[]>(() => {
     if (initial?.breast?.weights?.length) {
@@ -140,8 +148,13 @@ export function LogForm({ date, cutoff, initial, onSubmit, onSaved, onCancel }: 
   const validWeights = weights
     .filter((w) => w.weight.trim() !== "" && !isNaN(parseFloat(w.weight)))
     .map((w, i) => ({ weight: parseFloat(w.weight), side: i === 0 ? ("na" as Side) : w.side }));
-  const preview = computeBreast(validWeights);
-  const hasBreast = validWeights.length > 0;
+  const volumeNum = num(breastVolume);
+  const preview =
+    breastMode === "volume"
+      ? { left: 0, right: 0, total: volumeNum != null && volumeNum > 0 ? volumeNum : 0 }
+      : computeBreast(validWeights);
+  const hasBreast =
+    breastMode === "volume" ? volumeNum != null && volumeNum > 0 : validWeights.length > 0;
   const hasBottle = num(formulaMl) != null || num(bottleBreastMl) != null;
   const hasSleep = num(sleepHours) != null;
 
@@ -169,17 +182,22 @@ export function LogForm({ date, cutoff, initial, onSubmit, onSaved, onCancel }: 
     }
     const req: LogRequest = { datetime };
     if (hasBreast) {
-      if (preview.left > 0 || preview.right > 0) {
-        req.leftMl = preview.left;
-        req.rightMl = preview.right;
+      if (breastMode === "volume") {
+        // Direct total only — no split, no before weight.
+        req.breastMl = volumeNum ?? 0;
       } else {
-        req.breastMl = preview.total;
+        if (preview.left > 0 || preview.right > 0) {
+          req.leftMl = preview.left;
+          req.rightMl = preview.right;
+        } else {
+          req.breastMl = preview.total;
+        }
+        if (validWeights.length > 0) req.beforeWeight = validWeights[0].weight;
+        const leftW = weights.find((w) => w.side === "left");
+        const rightW = weights.find((w) => w.side === "right");
+        if (leftW?.time) req.leftTime = leftW.time;
+        if (rightW?.time) req.rightTime = rightW.time;
       }
-      if (validWeights.length > 0) req.beforeWeight = validWeights[0].weight;
-      const leftW = weights.find((w) => w.side === "left");
-      const rightW = weights.find((w) => w.side === "right");
-      if (leftW?.time) req.leftTime = leftW.time;
-      if (rightW?.time) req.rightTime = rightW.time;
     }
     if (hasBottle) {
       req.formulaMl = num(formulaMl) ?? 0;
@@ -239,13 +257,49 @@ export function LogForm({ date, cutoff, initial, onSubmit, onSaved, onCancel }: 
         <input type="datetime-local" value={datetime} onChange={(e) => setDatetime(e.target.value)} />
       </label>
 
-      {/* Breast (multi-weight) */}
+      {/* Breast: by weight or by direct volume (mutually exclusive) */}
       <div className="log-section">
         <div className="log-section-head">
           <span className="log-emoji">🤱</span>
           <span>{t("log.breast")}</span>
         </div>
-        {weights.length === 0 ? (
+        <div className="segmented">
+          <button
+            type="button"
+            className={breastMode === "weight" ? "active" : ""}
+            onClick={() => setBreastMode("weight")}
+          >
+            {t("feeding.byWeight")}
+          </button>
+          <button
+            type="button"
+            className={breastMode === "volume" ? "active" : ""}
+            onClick={() => setBreastMode("volume")}
+          >
+            {t("feeding.byVolume")}
+          </button>
+        </div>
+        {breastMode === "volume" ? (
+          <div className="volume-entry">
+            <label className="field">
+              <span>{t("feeding.volumeMl")}</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                placeholder="0"
+                value={breastVolume}
+                onChange={(e) => setBreastVolume(e.target.value)}
+              />
+            </label>
+            {preview.total > 0 && (
+              <div className="preview">
+                <span className="total">
+                  {t("item.total")} {Math.round(preview.total)} ml
+                </span>
+              </div>
+            )}
+          </div>
+        ) : weights.length === 0 ? (
           <button type="button" className="btn ghost" onClick={addWeight}>
             {t("feeding.addWeight")}
           </button>

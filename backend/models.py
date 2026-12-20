@@ -42,6 +42,7 @@ class FeedingCreate(BaseModel):
     datetime: str  # local ISO, e.g. 2026-11-09T14:30
     type: FeedingType
     weights: Optional[List[WeightEntry]] = None  # breast (weight method)
+    directBreastMl: Optional[float] = None  # breast (direct volume entry, ml; no weights)
     bottleFormulaMl: Optional[float] = None  # bottle
     bottleBreastMl: Optional[float] = None  # bottle
 

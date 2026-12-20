@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { getBaby, getUpdatedAt } from "./api";
-import { addDays, ageLabel, todayStr } from "./dates";
+import { getBaby, getDayCutoff, getUpdatedAt } from "./api";
+import { addDays, ageLabel, cutoffAwareToday, todayStr } from "./dates";
+import type { DayCutoffData } from "./types";
 import { useLang } from "./i18n";
 import { getUrlParam, setUrlParam } from "./url";
 import type { Baby } from "./types";
@@ -15,7 +16,12 @@ type Tab = "timeline" | "insights";
 export default function App() {
   const { lang, setLang, t } = useLang();
   const [baby, setBaby] = useState<Baby | null>(null);
+  const [dayCutoff, setDayCutoff] = useState<DayCutoffData | null>(null);
   const [loading, setLoading] = useState(true);
+  // Capture whether a shared ?date= link was present at first render — the
+  // date-sync effect below writes ?date= into the URL, so re-reading it
+  // later would wrongly look like a shared link.
+  const [hasUrlDate] = useState(() => !!getUrlParam("date"));
   const [date, setDate] = useState(() => {
     const d = getUrlParam("date");
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : todayStr();
@@ -81,8 +87,19 @@ export default function App() {
   }, [date]);
 
   useEffect(() => {
-    getBaby()
-      .then((b) => setBaby(b))
+    Promise.all([
+      getBaby(),
+      getDayCutoff().catch(() => null), // cutoff only tunes the initial day
+    ])
+      .then(([b, dc]) => {
+        setBaby(b);
+        setDayCutoff(dc);
+        // No shared ?date= link: open the day currently in progress
+        // (cutoff-aware — before the day start, that's still yesterday).
+        if (!hasUrlDate) {
+          setDate(cutoffAwareToday(b.dayCutoff ?? "00:00", dc?.overrides ?? {}));
+        }
+      })
       .catch((e) => console.error(e))
       .finally(() => setLoading(false));
   }, []);
@@ -128,7 +145,7 @@ export default function App() {
             type="date"
             className="date-input"
             value={date}
-            max={todayStr()}
+            max={cutoffAwareToday(baby.dayCutoff ?? "00:00", dayCutoff?.overrides ?? {})}
             onChange={(e) => e.target.value && setDate(e.target.value)}
           />
           <button
@@ -139,8 +156,8 @@ export default function App() {
             ›
           </button>
           <button
-            className={`btn today-btn${date === todayStr() ? " active" : ""}`}
-            onClick={() => setDate(todayStr())}
+            className={`btn today-btn${date === cutoffAwareToday(baby.dayCutoff ?? "00:00", dayCutoff?.overrides ?? {}) ? " active" : ""}`}
+            onClick={() => setDate(cutoffAwareToday(baby.dayCutoff ?? "00:00", dayCutoff?.overrides ?? {}))}
             aria-label={t("nav.today")}
           >
             {t("nav.today")}
@@ -180,7 +197,11 @@ export default function App() {
 
       <main className="content">
         {tab === "timeline" ? (
-          <TimelineView date={date} refreshSignal={refreshSignal} />
+          <TimelineView
+            date={date}
+            refreshSignal={refreshSignal}
+            currentDay={cutoffAwareToday(baby.dayCutoff ?? "00:00", dayCutoff?.overrides ?? {})}
+          />
         ) : (
           <InsightsView refreshSignal={refreshSignal} birthday={baby.birthday} />
         )}

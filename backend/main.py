@@ -150,6 +150,9 @@ def compute_breast(weights):
 
 def feeding_breast(f):
     """Return (total_breast_ml, left_ml, right_ml) for a feeding record."""
+    if f.get("type") == "breast" and f.get("directBreastMl") is not None:
+        # Direct volume entry: total only, left/right split unknown.
+        return float(f["directBreastMl"]), 0.0, 0.0
     if f.get("type") == "breast" and f.get("weights"):
         left, right, total = compute_breast([WeightEntry(**w) for w in f["weights"]])
         return total, left, right
@@ -885,12 +888,25 @@ def log_events(req: LogRequest):
     def mut(data):
         dt = req.datetime
         # breast feeding
-        if req.breastMl or req.leftMl or req.rightMl or req.beforeWeight:
+        if req.leftMl or req.rightMl:
             fid = store.new_id()
             weights = build_breast_weights(
                 req.beforeWeight, req.leftMl, req.rightMl, req.breastMl,
                 req.leftTime or "", req.rightTime or "",
             )
+            data["feedings"].append({"id": fid, "datetime": dt, "type": "breast", "weights": weights})
+            created["feedings"].append(fid)
+        elif req.breastMl:
+            # Direct volume entry: total only, no weights (unknown split).
+            fid = store.new_id()
+            data["feedings"].append({
+                "id": fid, "datetime": dt, "type": "breast",
+                "directBreastMl": float(req.breastMl), "weights": [],
+            })
+            created["feedings"].append(fid)
+        elif req.beforeWeight:
+            fid = store.new_id()
+            weights = build_breast_weights(req.beforeWeight, None, None, None)
             data["feedings"].append({"id": fid, "datetime": dt, "type": "breast", "weights": weights})
             created["feedings"].append(fid)
         # bottle feeding

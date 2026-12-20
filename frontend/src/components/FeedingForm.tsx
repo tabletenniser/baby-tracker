@@ -44,6 +44,14 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
   const isNew = !initial;
   const [datetime, setDatetime] = useState(initial?.datetime ?? defaultDateTime(date, cutoff));
   const [type, setType] = useState<FeedingType>(initial?.type ?? initialType ?? "breast");
+  // Breast entry method — mutually exclusive. Direct-volume records reopen
+  // in volume mode; everything else defaults to weight.
+  const [breastMode, setBreastMode] = useState<"weight" | "volume">(
+    initial?.type === "breast" && initial.directBreastMl != null ? "volume" : "weight"
+  );
+  const [breastVolume, setBreastVolume] = useState(
+    initial?.type === "breast" && initial.directBreastMl != null ? String(initial.directBreastMl) : ""
+  );
   const [weights, setWeights] = useState<WeightRow[]>(() => {
     if (initial && initial.type === "breast") {
       const w = (initial.weights ?? []).map((x) => ({
@@ -85,10 +93,18 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
         })),
     [weights]
   );
-  const breastPreview = useMemo(() => computeBreast(validWeights), [validWeights]);
+  const volumeNum = breastVolume.trim() !== "" ? parseFloat(breastVolume) : null;
+  const breastPreview = useMemo(
+    () =>
+      breastMode === "volume"
+        ? { left: 0, right: 0, total: volumeNum != null && volumeNum > 0 ? volumeNum : 0 }
+        : computeBreast(validWeights),
+    [breastMode, validWeights, volumeNum]
+  );
   const formulaNum = bottleFormula.trim() !== "" ? parseFloat(bottleFormula) : null;
   const bottleBreastNum = bottleBreast.trim() !== "" ? parseFloat(bottleBreast) : null;
-  const hasBreast = validWeights.length > 0;
+  const hasBreast =
+    breastMode === "volume" ? volumeNum != null && volumeNum > 0 : validWeights.length > 0;
   const hasBottle = formulaNum !== null || bottleBreastNum !== null;
 
   function setWeight(i: number, patch: Partial<WeightRow>) {
@@ -101,16 +117,22 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
     setWeights((ws) => ws.filter((_, idx) => idx !== i));
   }
 
+  function breastInput(): FeedingInput {
+    return breastMode === "volume"
+      ? { datetime, type: "breast", directBreastMl: volumeNum ?? 0 }
+      : {
+          datetime,
+          type: "breast",
+          weights: validWeights.map((r, i) => ({
+            weight: r.weight,
+            side: i === 0 ? "na" : r.side,
+            ...(r.time ? { time: r.time } : {}),
+          })),
+        };
+  }
+
   async function saveBreast() {
-    const input: FeedingInput = {
-      datetime,
-      type: "breast",
-      weights: validWeights.map((r, i) => ({
-        weight: r.weight,
-        side: i === 0 ? "na" : r.side,
-        ...(r.time ? { time: r.time } : {}),
-      })),
-    };
+    const input = breastInput();
     if (createdBreastId) {
       await updateFeeding(createdBreastId, input);
     } else {
@@ -180,15 +202,7 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
         const otherHas = origType === "breast" ? hasBottle : hasBreast;
         const inputFor = (tp: FeedingType): FeedingInput =>
           tp === "breast"
-            ? {
-                datetime,
-                type: "breast",
-                weights: validWeights.map((r, i) => ({
-                  weight: r.weight,
-                  side: i === 0 ? "na" : r.side,
-                  ...(r.time ? { time: r.time } : {}),
-                })),
-              }
+            ? breastInput()
             : {
                 datetime,
                 type: "bottle",
@@ -257,7 +271,43 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
       </div>
 
       {type === "breast" ? (
-        <div className="weights">
+        <div>
+          <div className="segmented">
+            <button
+              type="button"
+              className={breastMode === "weight" ? "active" : ""}
+              onClick={() => setBreastMode("weight")}
+            >
+              {t("feeding.byWeight")}
+            </button>
+            <button
+              type="button"
+              className={breastMode === "volume" ? "active" : ""}
+              onClick={() => setBreastMode("volume")}
+            >
+              {t("feeding.byVolume")}
+            </button>
+          </div>
+          {breastMode === "volume" ? (
+            <div className="volume-entry">
+              <label className="field">
+                <span>{t("feeding.volumeMl")}</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={breastVolume}
+                  onChange={(e) => setBreastVolume(e.target.value)}
+                />
+              </label>
+              <div className="preview">
+                <span className="total">
+                  {t("item.total")} {Math.round(breastPreview.total)} ml
+                </span>
+              </div>
+            </div>
+          ) : (
+          <div className="weights">
           <div className="weights-head">
             <span>{t("feeding.weight")}</span>
             <span>{t("feeding.side")}</span>
@@ -315,6 +365,8 @@ export function FeedingForm({ date, cutoff, initial, initialType, onSubmit, onSa
               {t("item.total")} {Math.round(breastPreview.total)} ml
             </span>
           </div>
+          </div>
+          )}
         </div>
       ) : (
         <div className="bottle">
